@@ -22,6 +22,10 @@ on:
                                   # the board is right before anyone is awake.
     - cron: "0 14,15 * * *"       # a morning backstop, ~6am Pacific
   workflow_dispatch:
+  # For an outside timer, if one is ever added: curl the GitHub API with a
+  # token and this fires a render on demand.
+  repository_dispatch:
+    types: [render]
   # A change to how the wallpaper is drawn should show up on the phone without
   # waiting for the next cron. The bot's own wallpaper commits use the default
   # GITHUB_TOKEN, which by design does not re-trigger workflows, so this cannot
@@ -38,9 +42,16 @@ on:
 permissions:
   contents: write
 
+# A watching run sleeps for hours, so without this a later cron delivery
+# would push alongside it. Newest wins.
+concurrency:
+  group: wallpaper
+  cancel-in-progress: true
+
 jobs:
   render:
     runs-on: ubuntu-latest
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
 
@@ -57,43 +68,66 @@ jobs:
         run: curl -sL -o oswald.ttf
           "https://github.com/google/fonts/raw/main/ofl/oswald/Oswald%5Bwght%5D.ttf"
 
-      - name: Render
-        # PIN_MONTH pins the wallpaper to one month (YYYY-MM) for previewing a
-        # month that is not the current one. Unset the repository variable and
-        # the next run goes back to tracking today's month on its own.
+      - name: Render, and keep watching while a game is live
+        # GitHub delivers 2-4 of the ~80 scheduled runs a day, so a run that
+        # lands at tip-off used to render once and leave the board stale
+        # until whenever the next one happened to arrive -- often the next
+        # morning. Instead the run stays alive: it re-renders every ten
+        # minutes for as long as today still holds a game without a final,
+        # so one delivery in the evening covers the whole game and the board
+        # catches the buzzer. With no game today it renders once and exits,
+        # which is what the morning backstop does.
+        #
+        # PIN_MONTH pins the wallpaper to one month (YYYY-MM) for previewing
+        # a month that is not the current one. Unset the repository variable
+        # and the next run goes back to tracking today's month on its own.
         # BACKGROUND does the same for the backdrop.
-        run: |
-          python generate.py \
-            ${PIN_MONTH:+--month "$PIN_MONTH"} \
-            ${BACKGROUND:+--bg "$BACKGROUND"} \
-            --device "${DEVICE:-iphone-17-pro}" \
-            --font oswald.ttf \
-            --font-variation Bold --font-variation-light Regular \
-            --ttl 0 \
-            -o docs/wallpaper.png
-          echo "rendered ${PIN_MONTH:-current month}"
         env:
           DEVICE: ${{ vars.DEVICE }}
           PIN_MONTH: ${{ vars.PIN_MONTH }}
           # A hex colour such as "#000000", or a path to an image. Unset the
           # repository variable and the next run goes back to the photo.
           BACKGROUND: ${{ vars.BACKGROUND }}
-
-      - name: Stamp a version
-        # A few bytes next to the 2MB image, holding a hash of it. A phone can
-        # fetch this on every automation run for nothing, compare it to the
-        # last one it saw, and only pull the wallpaper when it has really
-        # changed. Hashing the picture rather than stamping the time means the
-        # file moves when the board moves and not once per run.
+          WATCH_MINUTES: "300"
+          INTERVAL_SECONDS: "600"
         run: |
-          sha256sum docs/wallpaper.png | cut -c1-16 > docs/version.txt
-          echo "version $(cat docs/version.txt)"
-
-      - name: Commit if changed
-        run: |
+          set -euo pipefail
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/wallpaper.png docs/version.txt
-          git diff --staged --quiet && echo "no change" && exit 0
-          git commit -m "wallpaper: $(date -u '+%Y-%m-%d %H:%M UTC')"
-          git push
+
+          render_once () {
+            python generate.py \
+              ${PIN_MONTH:+--month "$PIN_MONTH"} \
+              ${BACKGROUND:+--bg "$BACKGROUND"} \
+              --device "${DEVICE:-iphone-17-pro}" \
+              --font oswald.ttf \
+              --font-variation Bold --font-variation-light Regular \
+              --ttl 0 \
+              -o docs/wallpaper.png
+            # A few bytes next to the 2MB image, holding a hash of it. A
+            # phone can fetch this on every automation run for nothing,
+            # compare it to the last one it saw, and only pull the wallpaper
+            # when it has really changed.
+            sha256sum docs/wallpaper.png | cut -c1-16 > docs/version.txt
+            git add docs/wallpaper.png docs/version.txt
+            if git diff --staged --quiet; then
+              echo "no change"
+              return 0
+            fi
+            git commit -m "wallpaper: $(date -u '+%Y-%m-%d %H:%M UTC')"
+            # Another run may have pushed while this one slept.
+            git pull --rebase --quiet origin main || true
+            git push || { sleep 10; git pull --rebase --quiet origin main; git push; }
+            echo "pushed $(cat docs/version.txt)"
+          }
+
+          render_once
+          deadline=$(( $(date +%s) + WATCH_MINUTES * 60 ))
+          while [ "$(date +%s)" -lt "$deadline" ]; do
+            state="$(python scripts/pending_today.py | tail -1)"
+            echo "today: $state"
+            [ "$state" = "pending" ] || break
+            sleep "$INTERVAL_SECONDS"
+            render_once
+          done
+          echo "done watching"

@@ -2403,6 +2403,31 @@ def _draw_footer(c: _Canvas, size, month_key: str, record: Tuple[int, int],
            tracking=H * lay.record_size * lay.record_tracking, anchor="mc")
 
 
+def _rolling_window(games, cfg: Config):
+    """The last few results, then the games still to come.
+
+    A calendar month empties out as it is played off -- by the end of one
+    the board is a page of old scores with a game or two left on it. A
+    window that moves with the season keeps the same shape all year, and
+    runs into the next month rather than waiting for it.
+
+    Short at either end, it borrows from the other: early in a season there
+    are not three results yet, and at the end there are not eleven games
+    left, so the count stays put and only the split moves. It never reaches
+    into the next season to do it -- a run of results from this one is the
+    board you want in April, not a fixture in October.
+    """
+    done, todo = [], []
+    for g in sorted(games, key=lambda x: x.start_utc):
+        (done if (g.completed and g.won is not None) else todo).append(g)
+    total = max(1, cfg.window_played + cfg.window_upcoming)
+    n_done = min(len(done), cfg.window_played)
+    n_todo = min(len(todo), total - n_done)
+    if n_done + n_todo < total:                  # the season is running out
+        n_done = min(len(done), total - n_todo)
+    return done[len(done) - n_done:] + todo[:n_todo]
+
+
 def _resolve_month(cfg: Config) -> str:
     if cfg.month:
         return cfg.month
@@ -2446,22 +2471,30 @@ def build(cfg: Config, ttl: Optional[int] = None
                            tzname=cfg.timezone, **kwargs)
 
     month_key = want
-    shown = games_in_month(games, month_key)
-    if not shown:  # offseason: roll forward to the next month that has basketball
-        fallback = next_month_with_games(games, want)
-        if fallback:
-            month_key, shown = fallback, games_in_month(games, fallback)
-    elif cfg.roll_when_done and not cfg.month and all(g.completed for g in shown):
-        # Every game this month has been played, so the board is a page of
-        # results with nothing left to look forward to. Move on to the next
-        # month that has basketball in it. A pinned month is left alone, since
-        # pinning is how you ask to look at a month that is already over.
-        fallback = next_month_with_games(games, month_key)
-        if fallback:
-            month_key, shown = fallback, games_in_month(games, fallback)
+    rolling = cfg.window == "rolling" and not cfg.month
+    if rolling:
+        # A pinned month keeps the calendar behaviour, since pinning is how
+        # you ask to look at one particular month.
+        shown = _rolling_window(games, cfg)
+        if shown:
+            month_key = shown[0].month_key
+    else:
+        shown = games_in_month(games, month_key)
+        if not shown:  # offseason: roll forward to the next month with basketball
+            fallback = next_month_with_games(games, want)
+            if fallback:
+                month_key, shown = fallback, games_in_month(games, fallback)
+        elif cfg.roll_when_done and not cfg.month and all(g.completed for g in shown):
+            # Every game this month has been played, so the board is a page of
+            # results with nothing left to look forward to. Move on to the next
+            # month that has basketball in it. A pinned month is left alone,
+            # since pinning is how you ask to look at a month already over.
+            fallback = next_month_with_games(games, month_key)
+            if fallback:
+                month_key, shown = fallback, games_in_month(games, fallback)
 
     single = 0 < len(shown) <= cfg.single_column_max
-    if cfg.pad_odd_months and not single and len(shown) % 2 == 1:
+    if cfg.pad_odd_months and not rolling and not single and len(shown) % 2 == 1:
         # Fill the odd slot with the next game on the calendar rather than
         # repeating one. If the season ends here there is nothing to borrow,
         # so the grid stays odd instead of showing a game twice.

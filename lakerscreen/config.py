@@ -681,6 +681,13 @@ class Config:
     background_align: str = "center"   # top | center | bottom crop for tall screens
     show_scores: bool = True
     record_includes_postseason: bool = False
+    # What the board shows. "month" is a calendar month. "rolling" is a
+    # window that moves with the season: the last few results, then the
+    # games still to come, running past the end of the month and into the
+    # next one rather than emptying out as a month is played off.
+    window: str = "rolling"             # "month" | "rolling"
+    window_played: int = 3              # results kept behind today
+    window_upcoming: int = 11           # games ahead of it
     pad_odd_months: bool = True         # repeat the last game so rows stay paired
     single_column_max: int = 8          # <= this many games render in one centred column
     scrim: float = 0.15                 # darkening behind the grid, 0..1

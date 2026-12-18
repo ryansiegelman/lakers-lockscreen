@@ -96,8 +96,11 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           # Two boards off the same data, so the phone can toggle between
-          # them: the full window, and the next five games on their own in
-          # one centred column with bigger chips.
+          # them: the full window, and the next six games on their own in
+          # one centred column with bigger chips. Six rather than five
+          # because the chips are the same size either way -- max_pitch caps
+          # them -- and six fills the band where five leaves a tenth of it
+          # empty. Seven would start shrinking them.
           render_one () {
             python generate.py \
               ${PIN_MONTH:+--month "$PIN_MONTH"} \
@@ -111,16 +114,16 @@ jobs:
 
           render_once () {
             render_one -o docs/wallpaper.png
-            render_one --window-played 0 --window-upcoming 5 \
-                       -o docs/next5.png
+            render_one --window-played 0 --window-upcoming 6 \
+                       -o docs/next6.png
             # A few bytes next to each 2MB image, holding a hash of it. A
             # phone can fetch this on every automation run for nothing,
             # compare it to the last one it saw, and only pull the wallpaper
             # when it has really changed.
             sha256sum docs/wallpaper.png | cut -c1-16 > docs/version.txt
-            sha256sum docs/next5.png    | cut -c1-16 > docs/next5-version.txt
+            sha256sum docs/next6.png    | cut -c1-16 > docs/next6-version.txt
             git add docs/wallpaper.png docs/version.txt \
-                    docs/next5.png docs/next5-version.txt
+                    docs/next6.png docs/next6-version.txt
             if git diff --staged --quiet; then
               echo "no change"
               return 0

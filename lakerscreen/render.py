@@ -2423,7 +2423,10 @@ def _rolling_window(games, cfg: Config):
     total = max(1, cfg.window_played + cfg.window_upcoming)
     n_done = min(len(done), cfg.window_played)
     n_todo = min(len(todo), total - n_done)
-    if n_done + n_todo < total:                  # the season is running out
+    if n_done + n_todo < total and cfg.window_played > 0:
+        # The season is running out, so show more results rather than a
+        # shorter board. Asking for no results at all means exactly that,
+        # though: that board just gets shorter.
         n_done = min(len(done), total - n_todo)
     return done[len(done) - n_done:] + todo[:n_todo]
 

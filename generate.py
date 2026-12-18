@@ -35,6 +35,12 @@ def parse_args(argv=None) -> argparse.Namespace:
     p.add_argument("--wordmark", help="PNG of your own wordmark instead of the ESPN-derived one")
     p.add_argument("--logo-width", type=float, default=None,
                    help="wordmark width as a fraction of screen width (default 0.235)")
+    p.add_argument("--window", choices=("rolling", "month"), default=None,
+                   help="rolling window of games, or a calendar month")
+    p.add_argument("--window-played", type=int, default=None,
+                   help="results kept behind today in a rolling window")
+    p.add_argument("--window-upcoming", type=int, default=None,
+                   help="games ahead of today in a rolling window")
     p.add_argument("--single-column-max", type=int, default=8,
                    help="months with at most this many games use one centred column")
     p.add_argument("--show-month", action="store_true", help="print the month name above the wordmark")
@@ -72,6 +78,13 @@ def main(argv=None) -> int:
         record_includes_postseason=args.playoff_record,
         single_column_max=args.single_column_max,
     )
+    # Only override what was asked for, so the config's own defaults stand.
+    if args.window is not None:
+        cfg.window = args.window
+    if args.window_played is not None:
+        cfg.window_played = args.window_played
+    if args.window_upcoming is not None:
+        cfg.window_upcoming = args.window_upcoming
     if args.marker:
         cfg.marker = args.marker
     if args.logo_width:

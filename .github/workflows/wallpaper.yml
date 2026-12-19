@@ -121,18 +121,20 @@ jobs:
             # does on the full board. --keep-aspect widens a chip with its
             # height, so none of this changes the chip's shape or the
             # crest's crop inside it.
-            # Geometry matched to the full board: first chip 0.2872
-            # against its 0.2868, last 0.8619 against 0.8627, and the
-            # wordmark and record left to the config so both land at
-            # 0.8917-0.9416.
+            # Pre-compensated for the crop iOS applies to this board's
+            # Lock Screen, so it needs no pinching. Measured off a clean
+            # full-screen screenshot of the live Lock Screen:
+            # screen = 1.1041 * file - 0.0816. The full board's screen is
+            # faithful by comparison, 0.2870 against its file's 0.2868.
             #
-            # Pre-compensating for the zoom iOS applies when a wallpaper
-            # is set was tried twice and abandoned. The zoom is chosen at
-            # set time, not stored in the file, and it is not repeatable:
-            # the same Lock Screen measured 1.104 one time and 1.195 the
-            # next. Nothing in the file can correct for a number that
-            # changes every time it is applied, so the file holds the
-            # true geometry and the fit is made once on the phone.
+            # A second reading of 1.195 was taken from a gallery card and
+            # is not used: the gallery crops its preview differently from
+            # the Lock Screen itself, so it disagrees with what is
+            # actually displayed.
+            #
+            # Through that crop this lands at 0.2873-0.8621 with the
+            # footer at 0.8915, against the full board's 0.2870-0.8625
+            # and 0.8917.
             #
             # 2.7057 is the full board's own chip aspect. Left to itself
             # the single-column board took its width from
@@ -142,9 +144,10 @@ jobs:
             # full board's at 123%, and everything inside scales with it.
             render_one --window-played 0 --window-upcoming 5 \
                        --chip-aspect 2.7057 \
-                       --grid-top 0.2841 --grid-bottom 0.8651 \
-                       --chip-height-ratio 0.950 --chip-max-height 0.1150 \
+                       --grid-top 0.3312 --grid-bottom 0.8577 \
+                       --chip-height-ratio 0.950 --chip-max-height 0.1050 \
                        --max-pitch 0.1200 \
+                       --wordmark-y 0.8993 --record-y 0.9262 \
                        -o docs/next5.png
             # A few bytes next to each 2MB image, holding a hash of it. A
             # phone can fetch this on every automation run for nothing,

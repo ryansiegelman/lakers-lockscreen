@@ -96,7 +96,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           # Two boards off the same data, so the phone can toggle between
-          # them: the full window, and the next six games on their own in
+          # them: the full window, and the next five games on their own in
           # one centred column with bigger chips. Six rather than five
           # because the chips are the same size either way -- max_pitch caps
           # them -- and six fills the band where five leaves a tenth of it
@@ -127,20 +127,21 @@ jobs:
             # zones and squeezed the crest's gap -- the same chip drawn to
             # different proportions. Pinned here, the six-game chip is the
             # full board's at 123%, and everything inside scales with it.
-            render_one --window-played 0 --window-upcoming 6 \
+            render_one --window-played 0 --window-upcoming 5 \
                        --chip-aspect 2.7057 \
                        --grid-top 0.2841 --grid-bottom 0.8651 \
-                       --chip-height-ratio 0.950 --chip-max-height 0.0950 \
+                       --chip-height-ratio 0.950 --chip-max-height 0.1150 \
+                       --max-pitch 0.1200 \
                        --wordmark-y 0.9017 --record-y 0.9286 \
-                       -o docs/next6.png
+                       -o docs/next5.png
             # A few bytes next to each 2MB image, holding a hash of it. A
             # phone can fetch this on every automation run for nothing,
             # compare it to the last one it saw, and only pull the wallpaper
             # when it has really changed.
             sha256sum docs/wallpaper.png | cut -c1-16 > docs/version.txt
-            sha256sum docs/next6.png    | cut -c1-16 > docs/next6-version.txt
+            sha256sum docs/next5.png    | cut -c1-16 > docs/next5-version.txt
             git add docs/wallpaper.png docs/version.txt \
-                    docs/next6.png docs/next6-version.txt
+                    docs/next5.png docs/next5-version.txt
             if git diff --staged --quiet; then
               echo "no change"
               return 0

@@ -114,7 +114,10 @@ jobs:
 
           render_once () {
             render_one -o docs/wallpaper.png
-            render_one --window-played 0 --window-upcoming 6 \
+            # --fit pulls the whole layout toward the middle, to counter a
+            # phone that sets the wallpaper zoomed in. Tuned against a
+            # screenshot; raise it toward 1.0 if the board looks too small.
+            render_one --window-played 0 --window-upcoming 6 --fit 0.78 \
                        -o docs/next6.png
             # A few bytes next to each 2MB image, holding a hash of it. A
             # phone can fetch this on every automation run for nothing,

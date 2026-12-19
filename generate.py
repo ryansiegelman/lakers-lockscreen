@@ -41,6 +41,13 @@ def parse_args(argv=None) -> argparse.Namespace:
                    help="results kept behind today in a rolling window")
     p.add_argument("--window-upcoming", type=int, default=None,
                    help="games ahead of today in a rolling window")
+    p.add_argument("--fit", type=float, default=None,
+                   help="shrink the whole layout toward the centre, e.g. 0.78, "
+                        "to counter a phone that sets the wallpaper zoomed")
+    p.add_argument("--max-pitch", type=float, default=None,
+                   help="row-to-row spacing cap, of image height")
+    p.add_argument("--chip-max-height", type=float, default=None,
+                   help="chip height cap, of image height")
     p.add_argument("--single-column-max", type=int, default=8,
                    help="months with at most this many games use one centred column")
     p.add_argument("--show-month", action="store_true", help="print the month name above the wordmark")
@@ -85,6 +92,24 @@ def main(argv=None) -> int:
         cfg.window_played = args.window_played
     if args.window_upcoming is not None:
         cfg.window_upcoming = args.window_upcoming
+    if args.fit is not None:
+        # Everything that is placed as a fraction of image height, pulled
+        # toward the middle by the same factor, so the board keeps its
+        # proportions and simply occupies less of the picture.
+        k = args.fit
+        L = cfg.layout
+        for attr in ("grid_top", "grid_bottom", "wordmark_y", "record_y",
+                     "month_y"):
+            setattr(L, attr, 0.5 + (getattr(L, attr) - 0.5) * k)
+        L.max_pitch *= k
+        L.chip_max_height *= k
+        L.wordmark_width *= k
+        L.record_size *= k
+        L.month_size *= k
+    if args.max_pitch is not None:
+        cfg.layout.max_pitch = args.max_pitch
+    if args.chip_max_height is not None:
+        cfg.layout.chip_max_height = args.chip_max_height
     if args.marker:
         cfg.marker = args.marker
     if args.logo_width:

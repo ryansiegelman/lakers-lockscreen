@@ -121,6 +121,15 @@ jobs:
             # does on the full board. --keep-aspect widens a chip with its
             # height, so none of this changes the chip's shape or the
             # crest's crop inside it.
+            # These numbers are pre-compensated for the zoom on the phone's
+            # own Lock Screen for this board, measured at about 1.14: its
+            # card shows the first chip at 0.2568 where the file puts it at
+            # 0.2872, while the full board's screen is faithful. So the file
+            # places the band lower and shorter than it should look, and on
+            # that screen it lands at 0.2868-0.8624 against the full board's
+            # 0.2865-0.8627. Re-setting that Lock Screen without the zoom
+            # would need these back near the full board's own values.
+            #
             # 2.7057 is the full board's own chip aspect. Left to itself
             # the single-column board took its width from
             # single_col_width and came out at 2.6485, which moved the text
@@ -129,10 +138,10 @@ jobs:
             # full board's at 123%, and everything inside scales with it.
             render_one --window-played 0 --window-upcoming 5 \
                        --chip-aspect 2.7057 \
-                       --grid-top 0.2841 --grid-bottom 0.8651 \
-                       --chip-height-ratio 0.950 --chip-max-height 0.1150 \
-                       --max-pitch 0.1200 \
-                       --wordmark-y 0.9017 --record-y 0.9286 \
+                       --grid-top 0.3103 --grid-bottom 0.8205 \
+                       --chip-height-ratio 0.950 --chip-max-height 0.1000 \
+                       --max-pitch 0.1050 \
+                       --wordmark-y 0.8614 --record-y 0.8883 \
                        -o docs/next5.png
             # A few bytes next to each 2MB image, holding a hash of it. A
             # phone can fetch this on every automation run for nothing,

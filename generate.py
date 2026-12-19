@@ -45,6 +45,9 @@ def parse_args(argv=None) -> argparse.Namespace:
     p.add_argument("--fit", type=float, default=None,
                    help="shrink the whole layout toward the centre, e.g. 0.78, "
                         "to counter a phone that sets the wallpaper zoomed")
+    p.add_argument("--chip-aspect", type=float, default=None,
+                   help="hold chips to this width/height, e.g. the full "
+                        "board's 2.7057, so both boards share one chip shape")
     p.add_argument("--keep-aspect", action="store_true",
                    help="widen or narrow chips with their height, so the "
                         "chip shape and the crest's crop never change")
@@ -130,7 +133,7 @@ def main(argv=None) -> int:
     # Hold the chip's shape whatever the band does. Narrowing the band
     # shortens a chip, and without this its width stayed put and the shape
     # -- and the crest's crop inside it -- changed with it.
-    keep_aspect = args.keep_aspect
+    keep_aspect = args.keep_aspect or args.chip_aspect is not None
     if keep_aspect:
         L = cfg.layout
         W0, H0 = cfg.dimensions
@@ -140,7 +143,8 @@ def main(argv=None) -> int:
              else cfg.window_upcoming) / 1.0)))
         pitch0 = min(band0 / rows0, H0 * L.max_pitch)
         ch0 = min(pitch0 * L.chip_height_ratio, H0 * L.chip_max_height)
-        aspect = (W0 * L.single_col_width) / ch0
+        aspect = (args.chip_aspect if args.chip_aspect is not None
+                  else (W0 * L.single_col_width) / ch0)
     for flag, attr in (("grid_top", "grid_top"), ("grid_bottom", "grid_bottom"),
                        ("wordmark_y", "wordmark_y"), ("record_y", "record_y")):
         v = getattr(args, flag)

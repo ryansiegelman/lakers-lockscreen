@@ -121,7 +121,14 @@ jobs:
             # does on the full board. --keep-aspect widens a chip with its
             # height, so none of this changes the chip's shape or the
             # crest's crop inside it.
-            render_one --window-played 0 --window-upcoming 6 --keep-aspect \
+            # 2.7057 is the full board's own chip aspect. Left to itself
+            # the single-column board took its width from
+            # single_col_width and came out at 2.6485, which moved the text
+            # zones and squeezed the crest's gap -- the same chip drawn to
+            # different proportions. Pinned here, the six-game chip is the
+            # full board's at 123%, and everything inside scales with it.
+            render_one --window-played 0 --window-upcoming 6 \
+                       --chip-aspect 2.7057 \
                        --grid-top 0.2700 --grid-bottom 0.8510 \
                        --chip-height-ratio 0.950 --chip-max-height 0.0950 \
                        --wordmark-y 0.9017 --record-y 0.9286 \

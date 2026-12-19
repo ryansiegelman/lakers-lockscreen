@@ -114,10 +114,17 @@ jobs:
 
           render_once () {
             render_one -o docs/wallpaper.png
-            # --fit pulls the whole layout toward the middle, to counter a
-            # phone that sets the wallpaper zoomed in. Tuned against a
-            # screenshot; raise it toward 1.0 if the board looks too small.
-            render_one --window-played 0 --window-upcoming 6 --fit 0.78 \
+            # Tuned against the Lock Screen itself rather than the file:
+            # the band sits higher to leave the clock room, the chips fill
+            # more of each row slot, and the wordmark lands level with the
+            # flashlight and camera buttons at 0.905 of height, the way it
+            # does on the full board. --keep-aspect widens a chip with its
+            # height, so none of this changes the chip's shape or the
+            # crest's crop inside it.
+            render_one --window-played 0 --window-upcoming 6 --keep-aspect \
+                       --grid-top 0.2700 --grid-bottom 0.8510 \
+                       --chip-height-ratio 0.950 --chip-max-height 0.0950 \
+                       --wordmark-y 0.9017 --record-y 0.9286 \
                        -o docs/next6.png
             # A few bytes next to each 2MB image, holding a hash of it. A
             # phone can fetch this on every automation run for nothing,

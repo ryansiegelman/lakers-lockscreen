@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import math
 import os
 import sys
 
@@ -44,8 +45,21 @@ def parse_args(argv=None) -> argparse.Namespace:
     p.add_argument("--fit", type=float, default=None,
                    help="shrink the whole layout toward the centre, e.g. 0.78, "
                         "to counter a phone that sets the wallpaper zoomed")
+    p.add_argument("--keep-aspect", action="store_true",
+                   help="widen or narrow chips with their height, so the "
+                        "chip shape and the crest's crop never change")
+    p.add_argument("--grid-top", type=float, default=None,
+                   help="where the chips start, of image height")
+    p.add_argument("--grid-bottom", type=float, default=None,
+                   help="where the chips end, of image height")
+    p.add_argument("--wordmark-y", type=float, default=None,
+                   help="wordmark centre, of image height")
+    p.add_argument("--record-y", type=float, default=None,
+                   help="record centre, of image height")
     p.add_argument("--max-pitch", type=float, default=None,
                    help="row-to-row spacing cap, of image height")
+    p.add_argument("--chip-height-ratio", type=float, default=None,
+                   help="how much of each row slot a chip fills")
     p.add_argument("--chip-max-height", type=float, default=None,
                    help="chip height cap, of image height")
     p.add_argument("--single-column-max", type=int, default=8,
@@ -101,15 +115,52 @@ def main(argv=None) -> int:
         for attr in ("grid_top", "grid_bottom", "wordmark_y", "record_y",
                      "month_y"):
             setattr(L, attr, 0.5 + (getattr(L, attr) - 0.5) * k)
+        # Both of a chip's dimensions, so its shape is untouched and every
+        # fraction measured against its height -- the crest window, the
+        # buffers, the type -- comes out the same picture, smaller. Scaling
+        # the height alone squashed the chip and moved the crest's crop.
         L.max_pitch *= k
         L.chip_max_height *= k
-        L.wordmark_width *= k
-        L.record_size *= k
-        L.month_size *= k
+        L.single_col_width *= k
+        L.side_margin = 0.5 - (0.5 - L.side_margin) * k
+        L.column_gutter *= k
+        # The wordmark and the record keep their own size; only where they
+        # sit moves. Shrinking them too made the footer read as a different
+        # board rather than the same one, smaller.
+    # Hold the chip's shape whatever the band does. Narrowing the band
+    # shortens a chip, and without this its width stayed put and the shape
+    # -- and the crest's crop inside it -- changed with it.
+    keep_aspect = args.keep_aspect
+    if keep_aspect:
+        L = cfg.layout
+        W0, H0 = cfg.dimensions
+        band0 = H0 * (L.grid_bottom - L.grid_top)
+        rows0 = max(1, int(math.ceil(
+            (args.window_upcoming if args.window_upcoming is not None
+             else cfg.window_upcoming) / 1.0)))
+        pitch0 = min(band0 / rows0, H0 * L.max_pitch)
+        ch0 = min(pitch0 * L.chip_height_ratio, H0 * L.chip_max_height)
+        aspect = (W0 * L.single_col_width) / ch0
+    for flag, attr in (("grid_top", "grid_top"), ("grid_bottom", "grid_bottom"),
+                       ("wordmark_y", "wordmark_y"), ("record_y", "record_y")):
+        v = getattr(args, flag)
+        if v is not None:
+            setattr(cfg.layout, attr, v)
     if args.max_pitch is not None:
         cfg.layout.max_pitch = args.max_pitch
+    if args.chip_height_ratio is not None:
+        cfg.layout.chip_height_ratio = args.chip_height_ratio
     if args.chip_max_height is not None:
         cfg.layout.chip_max_height = args.chip_max_height
+    if keep_aspect:
+        L = cfg.layout
+        W0, H0 = cfg.dimensions
+        rows0 = max(1, (args.window_upcoming if args.window_upcoming is not None
+                        else cfg.window_upcoming))
+        band = H0 * (L.grid_bottom - L.grid_top)
+        pitch = min(band / rows0, H0 * L.max_pitch)
+        ch = min(pitch * L.chip_height_ratio, H0 * L.chip_max_height)
+        L.single_col_width = (ch * aspect) / W0
     if args.marker:
         cfg.marker = args.marker
     if args.logo_width:

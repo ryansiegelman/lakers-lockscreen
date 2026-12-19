@@ -125,7 +125,10 @@ jobs:
             # framing: the first chip sits at 0.2872 against the full
             # board's 0.2868, the last at 0.8619 against 0.8627. A screen
             # set with no zoom shows this faithfully, the way the full
-            # board's does. Pre-compensating for a zoom was tried and
+            # board's does. The wordmark and record are left to the config
+            # entirely, so both boards place them identically. Nudging them
+            # up put them 0.0076 above the full board's.
+            # Pre-compensating for a zoom was tried and
             # abandoned -- the zoom is chosen when the wallpaper is set,
             # not stored in the file, so it cannot be corrected for here.
             #
@@ -140,7 +143,6 @@ jobs:
                        --grid-top 0.2841 --grid-bottom 0.8651 \
                        --chip-height-ratio 0.950 --chip-max-height 0.1150 \
                        --max-pitch 0.1200 \
-                       --wordmark-y 0.9017 --record-y 0.9286 \
                        -o docs/next5.png
             # A few bytes next to each 2MB image, holding a hash of it. A
             # phone can fetch this on every automation run for nothing,

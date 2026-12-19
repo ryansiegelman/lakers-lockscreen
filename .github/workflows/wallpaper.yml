@@ -121,33 +121,24 @@ jobs:
             # does on the full board. --keep-aspect widens a chip with its
             # height, so none of this changes the chip's shape or the
             # crest's crop inside it.
-            # Pre-compensated for the crop iOS applies to this board's
-            # Lock Screen, so it needs no pinching. Measured off a clean
-            # full-screen screenshot of the live Lock Screen:
-            # screen = 1.1041 * file - 0.0816. The full board's screen is
-            # faithful by comparison, 0.2870 against its file's 0.2868.
+            # True geometry, matched to the full board: first chip
+            # 0.2868 against its 0.2868, last 0.8623 against 0.8627,
+            # footer 0.8917-0.9416 on both. Solved rather than eyeballed --
+            # first_top = grid_top + 0.005 * band, which differs between a
+            # five-row board and a seven-row one.
             #
-            # A second reading of 1.195 was taken from a gallery card and
-            # is not used: the gallery crops its preview differently from
-            # the Lock Screen itself, so it disagrees with what is
-            # actually displayed.
-            #
-            # Through that crop this lands at 0.2873-0.8621 with the
-            # footer at 0.8915, against the full board's 0.2870-0.8625
-            # and 0.8917.
-            #
-            # 2.7057 is the full board's own chip aspect. Left to itself
-            # the single-column board took its width from
-            # single_col_width and came out at 2.6485, which moved the text
-            # zones and squeezed the crest's gap -- the same chip drawn to
-            # different proportions. Pinned here, the six-game chip is the
-            # full board's at 123%, and everything inside scales with it.
+            # Not compensated for the crop iOS applies when a wallpaper is
+            # set. That was tried twice; it cannot be read reliably (a
+            # gallery card crops differently from the Lock Screen, which is
+            # what produced two readings 1.104 and 1.195 of the same
+            # screen). With both files holding the same geometry, two Lock
+            # Screens created the same way get the same crop and so match
+            # each other.
             render_one --window-played 0 --window-upcoming 5 \
                        --chip-aspect 2.7057 \
-                       --grid-top 0.3312 --grid-bottom 0.8577 \
-                       --chip-height-ratio 0.950 --chip-max-height 0.1050 \
+                       --grid-top 0.283891 --grid-bottom 0.865611 \
+                       --chip-height-ratio 0.950 --chip-max-height 0.1150 \
                        --max-pitch 0.1200 \
-                       --wordmark-y 0.8993 --record-y 0.9262 \
                        -o docs/next5.png
             # A few bytes next to each 2MB image, holding a hash of it. A
             # phone can fetch this on every automation run for nothing,

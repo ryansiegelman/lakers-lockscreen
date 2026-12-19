@@ -113,7 +113,12 @@ jobs:
           }
 
           render_once () {
-            render_one -o docs/wallpaper.png
+            # Both boards sit 0.0121 higher than the config default, so
+            # the dead water under the clock and the gap above the
+            # wordmark come out even: 0.0415 and 0.0408 against the
+            # 0.0535 and 0.0292 they had.
+            render_one --grid-top 0.2704 --grid-bottom 0.8554 \
+                       -o docs/wallpaper.png
             # Tuned against the Lock Screen itself rather than the file:
             # the band sits higher to leave the clock room, the chips fill
             # more of each row slot, and the wordmark lands level with the
@@ -136,7 +141,7 @@ jobs:
             # each other.
             render_one --window-played 0 --window-upcoming 5 \
                        --chip-aspect 2.7057 \
-                       --grid-top 0.283891 --grid-bottom 0.865611 \
+                       --grid-top 0.271791 --grid-bottom 0.853511 \
                        --chip-height-ratio 0.950 --chip-max-height 0.1150 \
                        --max-pitch 0.1200 \
                        -o docs/next5.png

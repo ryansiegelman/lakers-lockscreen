@@ -129,7 +129,7 @@ jobs:
             # full board's at 123%, and everything inside scales with it.
             render_one --window-played 0 --window-upcoming 6 \
                        --chip-aspect 2.7057 \
-                       --grid-top 0.2700 --grid-bottom 0.8510 \
+                       --grid-top 0.2780 --grid-bottom 0.8590 \
                        --chip-height-ratio 0.950 --chip-max-height 0.0950 \
                        --wordmark-y 0.9017 --record-y 0.9286 \
                        -o docs/next6.png

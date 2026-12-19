@@ -121,16 +121,18 @@ jobs:
             # does on the full board. --keep-aspect widens a chip with its
             # height, so none of this changes the chip's shape or the
             # crest's crop inside it.
-            # Aligned to the full board, not to any one Lock Screen's
-            # framing: the first chip sits at 0.2872 against the full
-            # board's 0.2868, the last at 0.8619 against 0.8627. A screen
-            # set with no zoom shows this faithfully, the way the full
-            # board's does. The wordmark and record are left to the config
-            # entirely, so both boards place them identically. Nudging them
-            # up put them 0.0076 above the full board's.
-            # Pre-compensating for a zoom was tried and
-            # abandoned -- the zoom is chosen when the wallpaper is set,
-            # not stored in the file, so it cannot be corrected for here.
+            # Pre-compensated for the zoom iOS applies to this board's
+            # Lock Screen. Measured off clean screenshots of both live
+            # screens: the full board's is faithful (0.2870 on screen
+            # against 0.2868 in its file), while this one applies
+            # screen = 1.1041 * file - 0.0816, a 10.4% zoom. So the file
+            # places the band lower and shorter, and on that screen it
+            # lands at 0.2873-0.8621 with the footer at 0.8915, against
+            # the full board's 0.2870-0.8625 and 0.8917.
+            #
+            # This is calibrated to that Lock Screen as it stands. Delete
+            # and re-add it and the zoom may differ, which would want
+            # these numbers measured again.
             #
             # 2.7057 is the full board's own chip aspect. Left to itself
             # the single-column board took its width from
@@ -140,9 +142,10 @@ jobs:
             # full board's at 123%, and everything inside scales with it.
             render_one --window-played 0 --window-upcoming 5 \
                        --chip-aspect 2.7057 \
-                       --grid-top 0.2841 --grid-bottom 0.8651 \
-                       --chip-height-ratio 0.950 --chip-max-height 0.1150 \
+                       --grid-top 0.3312 --grid-bottom 0.8577 \
+                       --chip-height-ratio 0.950 --chip-max-height 0.1050 \
                        --max-pitch 0.1200 \
+                       --wordmark-y 0.8993 --record-y 0.9262 \
                        -o docs/next5.png
             # A few bytes next to each 2MB image, holding a hash of it. A
             # phone can fetch this on every automation run for nothing,

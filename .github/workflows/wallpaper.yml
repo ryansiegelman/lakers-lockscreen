@@ -141,8 +141,8 @@ jobs:
             # each other.
             render_one --window-played 0 --window-upcoming 5 \
                        --chip-aspect 2.7057 \
-                       --grid-top 0.271791 --grid-bottom 0.853511 \
-                       --chip-height-ratio 0.950 --chip-max-height 0.1150 \
+                       --grid-top 0.270423 --grid-bottom 0.852073 \
+                       --chip-height-ratio 0.9213 --chip-max-height 0.1150 \
                        --max-pitch 0.1200 \
                        -o docs/next5.png
             # A few bytes next to each 2MB image, holding a hash of it. A

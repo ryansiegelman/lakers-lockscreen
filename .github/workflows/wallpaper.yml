@@ -139,11 +139,26 @@ jobs:
             # screen). With both files holding the same geometry, two Lock
             # Screens created the same way get the same crop and so match
             # each other.
+            # Rendered TALLER than the screen on purpose: 1206x2900
+            # against the phone's 1206x2622. Handed an image the same
+            # shape as the screen, iOS zooms into it by an amount of its
+            # own choosing -- measured at 1.068 one night and 1.195
+            # another on the same Lock Screen, and a Photo Shuffle screen
+            # cannot be pinched to correct it. Given a taller image it has
+            # to crop to aspect instead, which is deterministic, so the
+            # board is placed for that crop: a centre crop lands the chips
+            # at 0.1400-0.8501 and the wordmark at 0.8917-0.9416, matching
+            # the full board.
+            #
+            # record_size and the grid are expressed against 2900, not
+            # 2622, so they come out the same size once cropped.
             render_one --window-played 0 --window-upcoming 6 \
-                       --chip-aspect 2.7057 \
-                       --grid-top 0.135423 --grid-bottom 0.855477 \
-                       --chip-height-ratio 0.9237 --chip-max-height 0.1150 \
-                       --max-pitch 0.1250 \
+                       --chip-aspect 2.7057 --size 1206x2900 \
+                       --grid-top 0.170372 --grid-bottom 0.821038 \
+                       --chip-height-ratio 0.92369 \
+                       --chip-max-height 0.10217 --max-pitch 0.11061 \
+                       --wordmark-width 0.235 --record-size 0.01492 \
+                       --wordmark-y 0.87015 --record-y 0.89448 \
                        -o docs/next6.png
             # A few bytes next to each 2MB image, holding a hash of it. A
             # phone can fetch this on every automation run for nothing,

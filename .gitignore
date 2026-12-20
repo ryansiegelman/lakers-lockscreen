@@ -3,3 +3,4 @@ out/
 assets/cache/
 __pycache__/
 *.pyc
+.venv-arm/

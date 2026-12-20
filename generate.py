@@ -55,6 +55,10 @@ def parse_args(argv=None) -> argparse.Namespace:
                    help="where the chips start, of image height")
     p.add_argument("--grid-bottom", type=float, default=None,
                    help="where the chips end, of image height")
+    p.add_argument("--wordmark-width", type=float, default=None,
+                   help="wordmark width, of image width")
+    p.add_argument("--record-size", type=float, default=None,
+                   help="record type size, of image height")
     p.add_argument("--wordmark-y", type=float, default=None,
                    help="wordmark centre, of image height")
     p.add_argument("--record-y", type=float, default=None,
@@ -146,7 +150,9 @@ def main(argv=None) -> int:
         aspect = (args.chip_aspect if args.chip_aspect is not None
                   else (W0 * L.single_col_width) / ch0)
     for flag, attr in (("grid_top", "grid_top"), ("grid_bottom", "grid_bottom"),
-                       ("wordmark_y", "wordmark_y"), ("record_y", "record_y")):
+                       ("wordmark_y", "wordmark_y"), ("record_y", "record_y"),
+                       ("wordmark_width", "wordmark_width"),
+                       ("record_size", "record_size")):
         v = getattr(args, flag)
         if v is not None:
             setattr(cfg.layout, attr, v)

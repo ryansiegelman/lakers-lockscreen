@@ -177,13 +177,31 @@ jobs:
             # hand. At a zoom of 1.1351 they put the chips at
             # 0.1700-0.8345 on screen. On a day iOS picks a different
             # number the board sits a little higher or lower.
-            render_one --window-played 0 --window-upcoming 6 \
+            # Five games, chips at 80% of the image width.
+            #
+            # Width is what makes this board behave. At 65% the Lock
+            # Screen zoomed it by an amount it re-picked every time the
+            # image changed -- 1.0360, 1.1351, 1.1777, 1.2120, 0.9979,
+            # 1.1168, 1.0781 across seven renders, uncorrelated with
+            # anything in the file, so no compensation could converge.
+            # Widened to 90.5% it measured 1.0007, and at 80.1% it holds.
+            # The full board, which never had the problem, is at 90.8%.
+            #
+            # It top-anchors rather than centre-crops, so the layout is
+            # solved for screen = file * 1.10602 with no offset. That
+            # puts the chips at 0.1400-0.8596 and the wordmark at
+            # 0.8917-0.9416, which is the full board's own wordmark
+            # position.
+            #
+            # The file is still next6.png so the phone shortcut keeps
+            # working unchanged.
+            render_one --window-played 0 --window-upcoming 5 \
                        --chip-aspect 2.7057 --size 1206x2900 \
-                       --grid-top 0.132168 --grid-bottom 0.668743 \
-                       --chip-height-ratio 0.92369 \
-                       --chip-max-height 0.084255 --max-pitch 0.091215 \
-                       --wordmark-width 0.193794 --record-size 0.012304 \
-                       --wordmark-y 0.709243 --record-y 0.729307 \
+                       --grid-top 0.122442 --grid-bottom 0.781701 \
+                       --chip-height-ratio 0.937234 \
+                       --chip-max-height 0.126047 --max-pitch 0.134489 \
+                       --wordmark-width 0.235 --record-size 0.014918 \
+                       --wordmark-y 0.822224 --record-y 0.846534 \
                        -o docs/next6.png
             # A few bytes next to each 2MB image, holding a hash of it. A
             # phone can fetch this on every automation run for nothing,

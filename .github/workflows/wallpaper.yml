@@ -117,7 +117,17 @@ jobs:
             # the dead water under the clock and the gap above the
             # wordmark come out even: 0.0415 and 0.0408 against the
             # 0.0535 and 0.0292 they had.
-            render_one --grid-top 0.2704 --grid-bottom 0.8554 \
+            # Tall for the same reason as the six-game board below: a
+            # Photo Shuffle Lock Screen cannot be pinched, and given an
+            # image the screen's own shape iOS zooms in by an amount of
+            # its choosing. A centre crop of this lands the chips at
+            # 0.2750-0.8509 and the wordmark at 0.8917-0.9416, which is
+            # exactly where the 1206x2622 render used to put them.
+            render_one --size 1206x2900 \
+                       --grid-top 0.292410 --grid-bottom 0.821331 \
+                       --max-pitch 0.094934 --chip-max-height 0.078118 \
+                       --wordmark-y 0.870154 --record-y 0.894475 \
+                       --record-size 0.014918 \
                        -o docs/wallpaper.png
             # Tuned against the Lock Screen itself rather than the file:
             # the band sits higher to leave the clock room, the chips fill

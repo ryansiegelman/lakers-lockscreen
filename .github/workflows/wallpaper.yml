@@ -162,20 +162,13 @@ jobs:
             #
             # record_size and the grid are expressed against 2900, not
             # 2622, so they come out the same size once cropped.
-            # Solved against this Lock Screen's measured transform.
-            # Seeding the album with a screen-shaped image before the
-            # screen was created restored a centre-crop offset (-0.0578,
-            # against yesterday's -0.064), but it still zooms 1.0976.
-            # Fitted off a screenshot:  screen = -0.05783 + 1.21402*file
-            # These numbers are that inverted, targeting chips at
-            # 0.1400-0.8501 and wordmark 0.8917-0.9416 on screen.
             render_one --window-played 0 --window-upcoming 6 \
                        --chip-aspect 2.7057 --size 1206x2900 \
-                       --grid-top 0.159181 --grid-bottom 0.751638 \
-                       --chip-height-ratio 0.92364 \
-                       --chip-max-height 0.09303 --max-pitch 0.10072 \
-                       --wordmark-width 0.21416 --record-size 0.013591 \
-                       --wordmark-y 0.796715 --record-y 0.818863 \
+                       --grid-top 0.170372 --grid-bottom 0.821038 \
+                       --chip-height-ratio 0.92369 \
+                       --chip-max-height 0.10217 --max-pitch 0.11061 \
+                       --wordmark-width 0.235 --record-size 0.01492 \
+                       --wordmark-y 0.87015 --record-y 0.89448 \
                        -o docs/next6.png
             # A few bytes next to each 2MB image, holding a hash of it. A
             # phone can fetch this on every automation run for nothing,

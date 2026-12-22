@@ -162,29 +162,13 @@ jobs:
             #
             # record_size and the grid are expressed against 2900, not
             # 2622, so they come out the same size once cropped.
-            # Rendered 1206x2900 against the phone's 1206x2622, and
-            # pre-shrunk on top of that.
-            #
-            # The full board above is displayed 1:1 with a centre crop,
-            # which is what a taller-than-the-screen image is supposed to
-            # get. This Lock Screen applies a further uniform 1.073x zoom
-            # that is stored in the screen itself -- unchanged by Depth
-            # Effect, and steady across readings. Measured against the
-            # published file, its transform is
-            #     screen = -0.06403 + 1.1864 * file
-            # and these numbers are that inverted, so the board lands at
-            # chips 0.1400-0.8501 and wordmark 0.8917-0.9416 on screen:
-            # the full board's own positions.
-            #
-            # The compensation belongs to that Lock Screen. Delete and
-            # recreate it and the zoom must be measured again.
             render_one --window-played 0 --window-upcoming 6 \
                        --chip-aspect 2.7057 --size 1206x2900 \
-                       --grid-top 0.168117 --grid-bottom 0.774365 \
-                       --chip-height-ratio 0.92365 \
-                       --chip-max-height 0.09519 --max-pitch 0.10306 \
-                       --wordmark-width 0.21914 --record-size 0.013907 \
-                       --wordmark-y 0.820492 --record-y 0.843155 \
+                       --grid-top 0.170372 --grid-bottom 0.821038 \
+                       --chip-height-ratio 0.92369 \
+                       --chip-max-height 0.10217 --max-pitch 0.11061 \
+                       --wordmark-width 0.235 --record-size 0.01492 \
+                       --wordmark-y 0.87015 --record-y 0.89448 \
                        -o docs/next6.png
             # A few bytes next to each 2MB image, holding a hash of it. A
             # phone can fetch this on every automation run for nothing,

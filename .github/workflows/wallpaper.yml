@@ -162,13 +162,28 @@ jobs:
             #
             # record_size and the grid are expressed against 2900, not
             # 2622, so they come out the same size once cropped.
+            # Sized by eye on the phone, not solved.
+            #
+            # This Lock Screen pins the image's top edge to the top of
+            # the screen and scales by an amount it re-picks whenever the
+            # image changes: measured at 1.0360, 1.1351, 1.1777, 1.2120
+            # and 0.9979 across five renders, with no relation to
+            # anything in the file. Solving for it does not converge --
+            # each render provokes a new value. The full board does not
+            # do this; it sits at 1:1, and the difference appears to be
+            # content width, 90.8% of the image against 65% here.
+            #
+            # So these are simply the numbers that looked right in the
+            # hand. At a zoom of 1.1351 they put the chips at
+            # 0.1700-0.8345 on screen. On a day iOS picks a different
+            # number the board sits a little higher or lower.
             render_one --window-played 0 --window-upcoming 6 \
                        --chip-aspect 2.7057 --size 1206x2900 \
-                       --grid-top 0.170372 --grid-bottom 0.821038 \
+                       --grid-top 0.132168 --grid-bottom 0.668743 \
                        --chip-height-ratio 0.92369 \
-                       --chip-max-height 0.10217 --max-pitch 0.11061 \
-                       --wordmark-width 0.235 --record-size 0.01492 \
-                       --wordmark-y 0.87015 --record-y 0.89448 \
+                       --chip-max-height 0.084255 --max-pitch 0.091215 \
+                       --wordmark-width 0.193794 --record-size 0.012304 \
+                       --wordmark-y 0.709243 --record-y 0.729307 \
                        -o docs/next6.png
             # A few bytes next to each 2MB image, holding a hash of it. A
             # phone can fetch this on every automation run for nothing,

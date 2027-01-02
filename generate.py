@@ -29,6 +29,13 @@ def parse_args(argv=None) -> argparse.Namespace:
     p.add_argument("--bg", help="background photo (cover-cropped); default is synthetic water")
     p.add_argument("--bg-align", default="center", choices=("top", "center", "bottom"),
                    help="which part of a landscape photo to keep when cropping to portrait")
+    p.add_argument("--split-left", type=float, default=None,
+                   help="left text zone, of chip width. The type is fitted to "
+                        "this minus the inset, so the gap between the two is "
+                        "what sets the type size; moving both together slides "
+                        "the block without resizing it.")
+    p.add_argument("--split-right", type=float, default=None,
+                   help="same for the right block")
     p.add_argument("--crest-contain", action="store_true",
                    help="fit each crest whole inside the chip instead of "
                         "scaling it until the chip's edges crop it")
@@ -169,6 +176,10 @@ def main(argv=None) -> int:
             setattr(cfg.layout, attr, v)
     if args.max_pitch is not None:
         cfg.layout.max_pitch = args.max_pitch
+    if args.split_left is not None:
+        cfg.layout.split_left = args.split_left
+    if args.split_right is not None:
+        cfg.layout.split_right = args.split_right
     if args.crest_contain:
         cfg.layout.split_crest_contain = True
     if args.crest_grow is not None:

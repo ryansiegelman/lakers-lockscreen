@@ -213,8 +213,14 @@ jobs:
             # The file is still next6.png so the phone shortcut keeps
             # working unchanged.
             #
-            # WATCH THIS: the chip was narrowed from 969px to 769px and
-            # the text moved in to .156, which puts the content at 63.8%
+            # The text zones are .125 of chip width, which is what sets
+            # the type size -- the inset and --split-left move together,
+            # so sliding the block does not resize it. Widening the
+            # zones grows the type at the crest's expense, since the
+            # crest lives in the gap between them.
+            #
+            # WATCH THIS: the chip was narrowed from 969px to 769px,
+            # which puts the content at 63.8%
             # of the image width. The comment above records 80.1% holding
             # and 65% not holding, so this sits below the line that
             # caused the trouble. Chosen deliberately; if the Lock Screen
@@ -240,7 +246,8 @@ jobs:
                        --wordmark-y 0.822224 --record-y 0.846534 \
                        --crest-contain --crest-margin 0.060 \
                        --crest-grow 0.85 \
-                       --split-inset 0.156 --split-inset-right 0.1486 \
+                       --split-inset 0.124 --split-inset-right 0.1166 \
+                       --split-left 0.249 --split-right 0.249 \
                        -o docs/next6.png
             # A few bytes next to each 2MB image, holding a hash of it. A
             # phone can fetch this on every automation run for nothing,

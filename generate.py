@@ -57,43 +57,6 @@ def parse_args(argv=None) -> argparse.Namespace:
                    help="where the chips end, of image height")
     p.add_argument("--wordmark-width", type=float, default=None,
                    help="wordmark width, of image width")
-    p.add_argument("--split-inset", type=float, default=None,
-                   help="how far the left block is held in from the chip "
-                        "edge, of chip width -- raise it to move the text "
-                        "right")
-    p.add_argument("--split-left", type=float, default=None,
-                   help="the left block's zone, of chip width; it also sets "
-                        "where the crest's window begins")
-    p.add_argument("--solo-crest-right", type=float, default=None,
-                   help="how far in from the chip's right edge the crest's "
-                        "window stops -- lower it to move the crest right")
-    p.add_argument("--split-solo", action="store_true",
-                   help="drop the right block; colour the left rule "
-                        "home/away and set the time inside it")
-    p.add_argument("--solo-pill-h", type=float, default=None,
-                   help="the pill's height, of chip height")
-    p.add_argument("--solo-stroke", type=float, default=None,
-                   help="black outline on the time, of pill height")
-    p.add_argument("--solo-pad", type=float, default=None,
-                   help="space each side of the time inside the pill, of "
-                        "pill height -- lower it to let the time fill more")
-    p.add_argument("--solo-type", type=float, default=None,
-                   help="the time inside the pill, of pill height")
-    p.add_argument("--crest-contain", action="store_true",
-                   help="fit the crest inside the chip instead of letting "
-                        "it bleed past the keyline")
-    p.add_argument("--crest-grow", type=float, default=None,
-                   help="crest scale through the middle of the chip")
-    p.add_argument("--crest-margin", type=float, default=None,
-                   help="black kept around the crest, of chip height")
-    p.add_argument("--split-box-fit", choices=("chip", "box", "even", "scale"),
-                   default=None,
-                   help="how a line reaches the box: chip/box stretch every "
-                        "line to the same width (so short strings come out "
-                        "tall); even gives every line one type size")
-    p.add_argument("--split-type-scale", type=float, default=None,
-                   help="multiply the type size inside each chip; the chip "
-                        "itself is unchanged")
     p.add_argument("--record-size", type=float, default=None,
                    help="record type size, of image height")
     p.add_argument("--wordmark-y", type=float, default=None,
@@ -193,36 +156,6 @@ def main(argv=None) -> int:
         v = getattr(args, flag)
         if v is not None:
             setattr(cfg.layout, attr, v)
-    if args.split_inset is not None:
-        cfg.layout.split_inset = args.split_inset
-    if args.split_left is not None:
-        cfg.layout.split_left = args.split_left
-    if args.solo_crest_right is not None:
-        cfg.layout.split_solo_right = args.solo_crest_right
-    if args.split_solo:
-        cfg.layout.split_solo = True
-    if args.solo_pill_h is not None:
-        cfg.layout.split_solo_pill_h = args.solo_pill_h
-    if args.solo_stroke is not None:
-        cfg.layout.split_solo_stroke = args.solo_stroke
-    if args.solo_pad is not None:
-        cfg.layout.split_solo_pad = args.solo_pad
-    if args.solo_type is not None:
-        cfg.layout.split_solo_type = args.solo_type
-    if args.crest_contain:
-        cfg.layout.split_crest_contain = True
-    if args.crest_grow is not None:
-        cfg.layout.split_crest_grow = args.crest_grow
-    if args.crest_margin is not None:
-        cfg.layout.split_crest_margin = args.crest_margin
-    if args.split_box_fit is not None:
-        cfg.layout.split_box_fit = args.split_box_fit
-    if args.split_type_scale is not None:
-        # Shrinks the type without touching the chip. Every line is
-        # solved off split_date_size, so scaling it moves the whole
-        # block in step. (date_size and split_time_size are dead in
-        # this layout -- changing either renders byte-identical.)
-        cfg.layout.split_date_size *= args.split_type_scale
     if args.max_pitch is not None:
         cfg.layout.max_pitch = args.max_pitch
     if args.chip_height_ratio is not None:

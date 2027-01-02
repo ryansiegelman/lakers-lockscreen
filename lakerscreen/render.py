@@ -697,6 +697,10 @@ def _split_sides(lay):
     lopsidedly, so there the tighter side sets both.
     """
     sl, sr = lay.split_left, lay.split_right
+    if lay.split_solo:
+        # Nothing sits on the right any more, so the crest takes that space
+        # instead of centring on the chip and crowding the day and date.
+        return sl, lay.split_solo_right
     if lay.split_crest_centre == "chip":
         sl = sr = max(sl, sr)
     return sl, sr
@@ -1367,6 +1371,12 @@ def _draw_chip_logo(c: _Canvas, box, g: Game, cfg: Config, scale: float = 1.0,
                 if lay.split_crest_centre == "type":
                     t_l, t_r = _type_span(lay, split_m, w)
                     mid = x0 + (t_l + t_r) / 2.0
+                elif lay.split_solo:
+                    # Centred in the space left over once the day and date
+                    # have theirs, so the mark sits right and the text gets
+                    # room, instead of both fighting over the middle.
+                    mid = x0 + w * lay.split_left + w * (
+                        1.0 - lay.split_left - lay.split_solo_right) / 2.0
                 elif lay.split_crest_centre == "chip":
                     mid = x0 + w / 2.0
                 else:
@@ -2095,17 +2105,42 @@ def _draw_chip_logo(c: _Canvas, box, g: Game, cfg: Config, scale: float = 1.0,
                 # lands half-lit on its boundary pixel, so the same rule
                 # rasterised bright white and dim purple measured 49px and
                 # 47px. Whole pixels give every rule identical edges.
-                rw = max(1.0, float(round(rw)))
                 rh2 = max(1.0, float(round(rh)))
+                solo_txt = None
+                if lay.split_solo and key == "L":
+                    # The rule grows into a pill and carries the time, so
+                    # the chip says everything the right block used to.
+                    rh2 = max(1.0, float(round(h * lay.split_solo_pill_h)))
+                    tok = _split_tokens(g, lay)
+                    solo_txt = tok.get("SCORE") or tok.get("HOUR") or ""
+                    # The pill keeps the width the plain rule had -- the
+                    # time is fitted to it rather than the other way
+                    # round, which is what made the bar overshoot the
+                    # text it sits under.
+                    room_t = max(1.0, rw - rh2 * lay.split_solo_pad * 2.0)
+                    tsz = rh2 * lay.split_solo_type
+                    solo_f = c.font(tsz)
+                    while (c.text_width(solo_txt, solo_f, 0) > room_t
+                           and tsz > 4):
+                        tsz *= 0.97
+                        solo_f = c.font(tsz)
+                rw = max(1.0, float(round(rw)))
                 rx0 = float(round(cx - rw / 2.0))
                 ry0 = float(round(ry - rh2 / 2.0))
                 c.rounded_rect((rx0, ry0, rx0 + rw, ry0 + rh2),
                                rh2 / 2.0, fill=rule_col)
+                if solo_txt:
+                    c.text((cx - c.ink_offset(solo_txt, solo_f, 0),
+                            ry0 + rh2 / 2.0), solo_txt, solo_f, pal.text,
+                           anchor="mc")
 
         bsz = h * lay.split_date_size * scale
         played = bool(result_mark) and g.completed and g.won is not None
+        left_rule = txt_col if lay.split_rule_left else None
+        if lay.split_solo:
+            left_rule = pal.gold if g.is_home else pal.purple
         _block(lay.split_left_mode, "L", x0 + (llo + lhi) / 2.0, lhi - llo,
-               bsz, txt_col if lay.split_rule_left else None)
+               bsz, left_rule)
         rmode = lay.split_right_played if played else lay.split_right_mode
         rcol = accent
         if ts in ACCENT_STYLES:
@@ -2114,8 +2149,9 @@ def _draw_chip_logo(c: _Canvas, box, g: Game, cfg: Config, scale: float = 1.0,
             rcol = pal.text
         if played and lay.split_rule_result:
             rcol = pal.gold if g.won else pal.loss_ink
-        _block(rmode, "Rp" if played else "R", x0 + (rlo + rhi) / 2.0,
-               rhi - rlo, bsz, rcol if lay.split_rule else None)
+        if not lay.split_solo:
+            _block(rmode, "Rp" if played else "R", x0 + (rlo + rhi) / 2.0,
+                   rhi - rlo, bsz, rcol if lay.split_rule else None)
 
     if lay.crest_label and bare and drawn and (
             lay.split_label or not (split and lay.split_rule)):

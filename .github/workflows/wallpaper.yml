@@ -195,13 +195,31 @@ jobs:
             #
             # The file is still next6.png so the phone shortcut keeps
             # working unchanged.
+            # No right block: the opponent is the crest, so the
+            # abbreviation only said it twice. The rule under the day
+            # became the home/away pill instead -- gold for home, purple
+            # for away -- with the tip-off set in white inside it, and
+            # the crest took the space the right block gave up.
+            #
+            # The pill keeps the plain rule's width (130px) and the time
+            # is fitted to it, rather than the bar growing to the time.
+            # At 36px thick the figures cover 75% of its height.
+            #
+            # Chips are 824px wide against the old 969, so content spans
+            # 69.7% of the image where it used to span 80.3%. That is the
+            # one number to watch: the framing held at 80% and was
+            # unstable at 65%, and 70% has not been tested on the phone.
             render_one --window-played 0 --window-upcoming 5 \
-                       --chip-aspect 2.7057 --size 1206x2900 \
+                       --chip-aspect 2.35 --size 1206x2900 \
                        --grid-top 0.122442 --grid-bottom 0.781701 \
                        --chip-height-ratio 0.937234 \
                        --chip-max-height 0.126047 --max-pitch 0.134489 \
                        --wordmark-width 0.235 --record-size 0.014918 \
                        --wordmark-y 0.822224 --record-y 0.846534 \
+                       --split-solo --crest-contain \
+                       --split-inset 0.200 --split-left 0.370 \
+                       --solo-crest-right 0.005 \
+                       --solo-pill-h 0.100 --solo-type 1.10 --solo-pad 0.12 \
                        -o docs/next6.png
             # A few bytes next to each 2MB image, holding a hash of it. A
             # phone can fetch this on every automation run for nothing,

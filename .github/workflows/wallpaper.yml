@@ -254,8 +254,20 @@ jobs:
             # that test -- do not reach for it again expecting a
             # different answer.
             #
-            # The chip is therefore back to the width it had before any
-            # of this: 969px, 80.3%, which has always sat at 1:1.
+            # HOW MUCH WIDTH IS ACTUALLY SPARE: the two failures above
+            # settled at 73.9% and 74.9% on screen, so the threshold is
+            # about 74.4%, not 80%. Anything at or above it renders 1:1.
+            # The chip is cut to 916px, 76.0%, which is as far in as it
+            # goes with real margin -- 53px off the 969px it had, about
+            # 1.6 points of cushion over the threshold. Height (358px),
+            # gap (25px), crest (337px) and text size are all unchanged;
+            # only the width and the text insets moved, the insets
+            # scaled by 1.0572 so the lettering keeps its size.
+            #
+            # Below roughly 75% there is nothing to gain: iOS inflates
+            # it back to ~75% apparent and the bottom chip goes behind
+            # the buttons. git tag board-baseline-2027-01-01 holds the
+            # 969px version if this needs undoing.
             #
             # PROVEN, earlier on 2027-01-01: the chip was narrowed to 769px,
             # putting the content at 63.8%, and the Lock Screen zoomed
@@ -287,7 +299,7 @@ jobs:
             # in crest_tune_contain, which layers over crest_tune so the
             # full board keeps the numbers it was tuned with.
             render_one --window-played 0 --window-upcoming 5 \
-                       --chip-aspect 2.7057 --size 1206x2900 \
+                       --chip-aspect 2.5596 --size 1206x2900 \
                        --grid-top 0.122442 --grid-bottom 0.781701 \
                        --chip-height-ratio 0.937234 \
                        --chip-max-height 0.126047 --max-pitch 0.134489 \
@@ -295,7 +307,8 @@ jobs:
                        --wordmark-y 0.822224 --record-y 0.846534 \
                        --crest-contain --crest-margin 0.060 \
                        --crest-grow 0.85 \
-                       --split-inset 0.115 --split-inset-right 0.1076 \
+                       --split-inset 0.1216 --split-inset-right 0.1138 \
+                       --split-left 0.2484 --split-right 0.2484 \
                        -o docs/next6.png
             # A few bytes next to each 2MB image, holding a hash of it. A
             # phone can fetch this on every automation run for nothing,

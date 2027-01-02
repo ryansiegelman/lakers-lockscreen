@@ -126,11 +126,10 @@ jobs:
             #
             # Crests are fitted whole here too, as on the five-game
             # board: the bear, the Clippers ring and the Blazers mark
-            # were all being cut by the chip's edges. The scale is 0.85
-            # rather than that board's 0.72 because the chip is smaller,
-            # and 0.72 left the marks looking slight at this size. The
-            # per-team overrides in crest_tune_contain come along, since
-            # they key off containment and not off a board.
+            # were all being cut by the chip's edges. Same 0.85 scale as
+            # the five-game board. The per-team overrides in
+            # crest_tune_contain come along, since they key off
+            # containment and not off a board.
             render_one --size 1206x2900 \
                        --grid-top 0.292410 --grid-bottom 0.821331 \
                        --max-pitch 0.094934 --chip-max-height 0.078118 \
@@ -210,8 +209,9 @@ jobs:
             # chip's edges crop them, which the tall marks -- the Bulls
             # above all -- were losing their tops and bottoms to. Fitting
             # alone made sizes uneven between teams, so the margin around
-            # each mark is cut to .060 and the whole thing scaled to 0.72,
-            # which lands the column back at an even weight. Every crest
+            # each mark is cut to .060 and the whole thing scaled, which
+            # lands the column back at an even weight. Both boards use
+            # 0.85, so a crest is the same share of its chip on either. Every crest
             # was then checked by eye one team at a time; the results live
             # in crest_tune_contain, which layers over crest_tune so the
             # full board keeps the numbers it was tuned with.
@@ -223,7 +223,7 @@ jobs:
                        --wordmark-width 0.235 --record-size 0.014918 \
                        --wordmark-y 0.822224 --record-y 0.846534 \
                        --crest-contain --crest-margin 0.060 \
-                       --crest-grow 0.72 \
+                       --crest-grow 0.85 \
                        --split-inset 0.115 --split-inset-right 0.1076 \
                        -o docs/next6.png
             # A few bytes next to each 2MB image, holding a hash of it. A

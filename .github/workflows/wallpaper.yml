@@ -193,6 +193,13 @@ jobs:
             # 0.8917-0.9416, which is the full board's own wordmark
             # position.
             #
+            # Every line is fitted to one box -- same width as the rule
+            # between them, and the same height as each other. The default
+            # ("chip") stretches each line to the box WIDTH only, so a
+            # short string comes out tall: at this chip size that put the
+            # date at 98px against the team abbreviation's 69px. Fitting
+            # width and height together lands all four lines at 148x65.
+            #
             # The file is still next6.png so the phone shortcut keeps
             # working unchanged.
             render_one --window-played 0 --window-upcoming 5 \
@@ -202,6 +209,7 @@ jobs:
                        --chip-max-height 0.126047 --max-pitch 0.134489 \
                        --wordmark-width 0.235 --record-size 0.014918 \
                        --wordmark-y 0.822224 --record-y 0.846534 \
+                       --split-box-fit scale \
                        -o docs/next6.png
             # A few bytes next to each 2MB image, holding a hash of it. A
             # phone can fetch this on every automation run for nothing,

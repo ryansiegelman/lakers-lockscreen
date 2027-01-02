@@ -57,6 +57,14 @@ def parse_args(argv=None) -> argparse.Namespace:
                    help="where the chips end, of image height")
     p.add_argument("--wordmark-width", type=float, default=None,
                    help="wordmark width, of image width")
+    p.add_argument("--split-box-fit", choices=("chip", "box", "even", "scale"),
+                   default=None,
+                   help="how a line reaches the box: chip/box stretch every "
+                        "line to the same width (so short strings come out "
+                        "tall); even gives every line one type size")
+    p.add_argument("--split-type-scale", type=float, default=None,
+                   help="multiply the type size inside each chip; the chip "
+                        "itself is unchanged")
     p.add_argument("--record-size", type=float, default=None,
                    help="record type size, of image height")
     p.add_argument("--wordmark-y", type=float, default=None,
@@ -156,6 +164,14 @@ def main(argv=None) -> int:
         v = getattr(args, flag)
         if v is not None:
             setattr(cfg.layout, attr, v)
+    if args.split_box_fit is not None:
+        cfg.layout.split_box_fit = args.split_box_fit
+    if args.split_type_scale is not None:
+        # Shrinks the type without touching the chip. Every line is
+        # solved off split_date_size, so scaling it moves the whole
+        # block in step. (date_size and split_time_size are dead in
+        # this layout -- changing either renders byte-identical.)
+        cfg.layout.split_date_size *= args.split_type_scale
     if args.max_pitch is not None:
         cfg.layout.max_pitch = args.max_pitch
     if args.chip_height_ratio is not None:

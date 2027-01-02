@@ -2574,5 +2574,18 @@ def build(cfg: Config, ttl: Optional[int] = None
                 _draw_chip(c, (x0, y0, x0 + col_w, y0 + chip_h), g, cfg, scale,
                            tag_w, line_target, tag_h_px, tag_letter_px)
 
+    if lay.span_mark and shown:
+        # Centred on the stack so the marks sit inside the board's own
+        # vertical run rather than adding to its height.
+        mid = (start_y + (start_y + pitch * rows)) / 2.0
+        half = W * lay.span_mark_width / 2.0
+        side = W * lay.span_mark_size
+        tall = W * lay.span_mark_height if lay.span_mark_height else side
+        ink = (255, 255, 255, max(0, min(255, int(lay.span_mark_alpha))))
+        for mx in (cx_mark - half for cx_mark in (W / 2.0,)):
+            c.rect((mx, mid - tall / 2.0, mx + side, mid + tall / 2.0), ink)
+        for mx in (cx_mark + half - side for cx_mark in (W / 2.0,)):
+            c.rect((mx, mid - tall / 2.0, mx + side, mid + tall / 2.0), ink)
+
     _draw_footer(c, (W, H), month_key, record, cfg, _wordmark(cfg, shown_season))
     return c.flatten_onto(base), month_key, shown, record

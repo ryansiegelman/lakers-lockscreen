@@ -250,15 +250,28 @@ jobs:
             # It was dropped only because the oversized wordmark was
             # not wanted, not because it failed.
             #
-            # What is here instead: the chip carries its own span at
-            # 939px, 77.9%, with the wordmark left alone. Also above
-            # the threshold, so also no zoom, but the chips read as
-            # wide as the span demands. That is the trade -- a narrow
-            # chip is only possible if something else holds the span
-            # up.
+            # What is here: the chip stays narrow at 714px, 59.2%, and
+            # two small white ticks at the far left and right carry the
+            # span to 77.9% instead. Same job as the wide wordmark, at
+            # 5x29px each rather than a wordmark three times its proper
+            # size. See --span-mark.
             #
-            # The text zone fractions are scaled to 1.0287 of the
-            # 967px set so the lettering keeps its size at this width.
+            # UNVERIFIED as of shipping. What is known is that iOS
+            # responded to the wordmark, a large bright shape. Whether
+            # it measures pixel extent or looks for a salient subject
+            # is not known, and a 5px tick is a much weaker signal than
+            # a wordmark. The ticks are drawn at full white precisely
+            # because that is the version that works under either
+            # reading; a fainter mark was available and was not used
+            # for that reason.
+            #
+            # If the board zooms again -- bottom chip behind the
+            # flashlight and camera buttons -- the ticks are not enough
+            # on their own. Fall back in this order: raise
+            # --span-mark-size, then --wordmark-width to 0.780 (that
+            # one is confirmed on the phone at zoom 0.999), or give up
+            # the narrow chip with --chip-aspect 3.3555 and the text
+            # fractions .1012 / .0952 / .2033.
             #
             # The chip is 714px, 59.2% of the image --
             # narrower than the 63.7% that failed this morning and well
@@ -306,7 +319,7 @@ jobs:
             # in crest_tune_contain, which layers over crest_tune so the
             # full board keeps the numbers it was tuned with.
             render_one --window-played 0 --window-upcoming 5 \
-                       --chip-aspect 3.3555 --size 1206x2900 \
+                       --chip-aspect 2.5523 --size 1206x2900 \
                        --grid-top 0.122442 --grid-bottom 0.781701 \
                        --chip-height-ratio 0.937234 \
                        --chip-max-height 0.0966 --max-pitch 0.106724 \
@@ -314,8 +327,11 @@ jobs:
                        --wordmark-y 0.822224 --record-y 0.846534 \
                        --crest-contain --crest-margin 0.060 \
                        --crest-grow 0.85 \
-                       --split-inset 0.1012 --split-inset-right 0.0952 \
-                       --split-left 0.2033 --split-right 0.2033 \
+                       --split-inset 0.1331 --split-inset-right 0.1251 \
+                       --split-left 0.2672 --split-right 0.2672 \
+                       --span-mark --span-mark-width 0.780 \
+                       --span-mark-alpha 255 --span-mark-size 0.0040 \
+                       --span-mark-height 0.0240 \
                        -o docs/next6.png
             # A few bytes next to each 2MB image, holding a hash of it. A
             # phone can fetch this on every automation run for nothing,

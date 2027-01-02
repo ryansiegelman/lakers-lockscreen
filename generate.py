@@ -36,6 +36,13 @@ def parse_args(argv=None) -> argparse.Namespace:
                         "the block without resizing it.")
     p.add_argument("--split-right", type=float, default=None,
                    help="same for the right block")
+    p.add_argument("--span-mark", action="store_true",
+                   help="draw two faint marks at the board's far edges, there "
+                        "only to widen what iOS measures as the content")
+    p.add_argument("--span-mark-width", type=float, default=None)
+    p.add_argument("--span-mark-alpha", type=int, default=None)
+    p.add_argument("--span-mark-size", type=float, default=None)
+    p.add_argument("--span-mark-height", type=float, default=None)
     p.add_argument("--crest-contain", action="store_true",
                    help="fit each crest whole inside the chip instead of "
                         "scaling it until the chip's edges crop it")
@@ -180,6 +187,16 @@ def main(argv=None) -> int:
         cfg.layout.split_left = args.split_left
     if args.split_right is not None:
         cfg.layout.split_right = args.split_right
+    if args.span_mark:
+        cfg.layout.span_mark = True
+    if args.span_mark_width is not None:
+        cfg.layout.span_mark_width = args.span_mark_width
+    if args.span_mark_alpha is not None:
+        cfg.layout.span_mark_alpha = args.span_mark_alpha
+    if args.span_mark_size is not None:
+        cfg.layout.span_mark_size = args.span_mark_size
+    if args.span_mark_height is not None:
+        cfg.layout.span_mark_height = args.span_mark_height
     if args.crest_contain:
         cfg.layout.split_crest_contain = True
     if args.crest_grow is not None:

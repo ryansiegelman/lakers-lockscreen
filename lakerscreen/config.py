@@ -181,6 +181,26 @@ class Layout:
     # push it off-centre, so the contained board zeroes them. Sizes here were
     # picked by eye against the contained layout. Keeping this separate is what
     # lets the full 14-game board keep the numbers it was tuned with.
+    # Two small marks at the far left and right of the board, there only
+    # to widen what iOS sees as the content. The Lock Screen scales the
+    # wallpaper until its content fills roughly 75% of the screen and
+    # never scales below 1.0, so a narrow board gets inflated and its
+    # bottom runs off the screen. Widening the wordmark to 0.780 fixed
+    # that and was confirmed on the phone at zoom 0.999, which is what
+    # established the rule -- these marks aim to do the same job without
+    # an oversized wordmark. Whether a faint mark counts is the open
+    # question: iOS may measure the pixels or it may look for a salient
+    # subject, and only the phone can answer that.
+    span_mark: bool = False
+    span_mark_width: float = 0.780     # outer edge to outer edge, of image width
+    span_mark_size: float = 0.0120     # each mark's side, of image width
+    span_mark_alpha: int = 40          # 0-255 white; 255 is plainly visible
+    span_mark_height: float = 0.0       # each mark's height, of image width;
+                                        # 0 keeps it square. A tall thin tick
+                                        # can be drawn at full brightness, so
+                                        # it registers whatever iOS measures,
+                                        # while taking up little room.
+
     crest_tune_contain: Dict[str, Dict[str, float]] = field(
         default_factory=lambda: {
             "CHI": {"sy": 0.0},

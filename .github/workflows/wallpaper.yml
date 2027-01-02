@@ -130,6 +130,13 @@ jobs:
             # the five-game board. The per-team overrides in
             # crest_tune_contain come along, since they key off
             # containment and not off a board.
+            #
+            # The text blocks sit at the same .115 as the five-game
+            # board, so the two read as one design. The type is fitted
+            # to the width of its zone, so moving in narrows the zone
+            # and the lettering comes down with it -- more visible here
+            # than on the five-game board, because the chip is smaller
+            # to begin with.
             render_one --size 1206x2900 \
                        --grid-top 0.292410 --grid-bottom 0.821331 \
                        --max-pitch 0.094934 --chip-max-height 0.078118 \
@@ -137,6 +144,7 @@ jobs:
                        --record-size 0.014918 \
                        --crest-contain --crest-margin 0.060 \
                        --crest-grow 0.85 \
+                       --split-inset 0.115 --split-inset-right 0.1076 \
                        -o docs/wallpaper.png
             # Tuned against the Lock Screen itself rather than the file:
             # the band sits higher to leave the clock room, the chips fill

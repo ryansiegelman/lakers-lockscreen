@@ -195,6 +195,16 @@ jobs:
             #
             # The file is still next6.png so the phone shortcut keeps
             # working unchanged.
+            #
+            # The crests are fitted whole rather than scaled until the
+            # chip's edges crop them, which the tall marks -- the Bulls
+            # above all -- were losing their tops and bottoms to. Fitting
+            # alone made sizes uneven between teams, so the margin around
+            # each mark is cut to .060 and the whole thing scaled to 0.72,
+            # which lands the column back at an even weight. Every crest
+            # was then checked by eye one team at a time; the results live
+            # in crest_tune_contain, which layers over crest_tune so the
+            # full board keeps the numbers it was tuned with.
             render_one --window-played 0 --window-upcoming 5 \
                        --chip-aspect 2.7057 --size 1206x2900 \
                        --grid-top 0.122442 --grid-bottom 0.781701 \
@@ -202,6 +212,9 @@ jobs:
                        --chip-max-height 0.126047 --max-pitch 0.134489 \
                        --wordmark-width 0.235 --record-size 0.014918 \
                        --wordmark-y 0.822224 --record-y 0.846534 \
+                       --crest-contain --crest-margin 0.060 \
+                       --crest-grow 0.72 \
+                       --split-inset 0.115 --split-inset-right 0.1076 \
                        -o docs/next6.png
             # A few bytes next to each 2MB image, holding a hash of it. A
             # phone can fetch this on every automation run for nothing,

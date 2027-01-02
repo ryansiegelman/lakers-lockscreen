@@ -1287,6 +1287,13 @@ def _draw_chip_logo(c: _Canvas, box, g: Game, cfg: Config, scale: float = 1.0,
     if lay.logo_disc_mode == "crest":
         # A hand-picked mark on disk wins; ESPN's secondary is the fallback.
         tune = lay.crest_tune.get(g.opponent.upper(), {})
+        if lay.split_crest_contain:
+            # A fitted mark wants different numbers from a cropped one, so the
+            # contained board layers its own overrides over the base table
+            # instead of editing it -- that leaves the full board untouched.
+            over = lay.crest_tune_contain.get(g.opponent.upper())
+            if over:
+                tune = dict(tune, **over)
         crest = assets.crest_image(g.opponent, lay.crest_dir)
         if crest is None and g.crest:
             crest = assets.remote_image(g.crest)
@@ -1335,7 +1342,11 @@ def _draw_chip_logo(c: _Canvas, box, g: Game, cfg: Config, scale: float = 1.0,
                     # mark would take if it filled the gap's width, so a tall
                     # mark needs the chip's own height as the other limit.
                     room_h = h * (1.0 - 2.0 * lay.split_crest_margin)
-                    size = min(by_w, room_h) * lay.split_crest_grow
+                    # The per-team size tune applies here too. Without it this
+                    # path ignored every "sz" in crest_tune, so a mark that had
+                    # been hand-sized down still came out at full scale.
+                    size = (min(by_w, room_h) * lay.split_crest_grow
+                            * tune.get("sz", 1.0))
                 elif split:
                     size = by_w * lay.split_crest_grow * tune.get("sz", 1.0)
                 elif lay.logo_bare_flush:

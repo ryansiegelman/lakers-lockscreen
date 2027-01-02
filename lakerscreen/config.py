@@ -174,6 +174,30 @@ class Layout:
         "PHO": {"sx": -0.060, "sy": 0.050},
         "TOR": {"sy": 0.010},
     })
+    # Overrides layered on crest_tune when the crest is contained rather than
+    # cropped by the chip. The base table's "sy" nudges were hand-set for the
+    # bleeding layout, where a mark overflowed the chip and had to be pulled
+    # back into frame; once the mark is fitted whole those same nudges are what
+    # push it off-centre, so the contained board zeroes them. Sizes here were
+    # picked by eye against the contained layout. Keeping this separate is what
+    # lets the full 14-game board keep the numbers it was tuned with.
+    crest_tune_contain: Dict[str, Dict[str, float]] = field(
+        default_factory=lambda: {
+            "CHI": {"sy": 0.0},
+            "CLE": {"sy": 0.0},
+            "DET": {"sy": 0.0},
+            "HOU": {"sy": 0.0, "sz": 1.150},
+            "IND": {"sy": 0.0},
+            "MIA": {"sy": 0.0},
+            "MIL": {"sy": 0.0},
+            "PHO": {"sy": 0.0},
+            "WAS": {"sy": 0.0},
+            "ORL": {"sz": 0.850},
+            "SAC": {"sz": 0.850},
+            "UTA": {"sz": 0.850},
+            "OKC": {"sz": 1.000},
+        })
+
     # Marks that are already a ring. The chip's own keyline is still drawn, and
     # sits over the mark's thinner ring, so every chip's border matches while the
     # mark stays whole. Sized by radius, not by bounding box: the value is how

@@ -29,6 +29,17 @@ def parse_args(argv=None) -> argparse.Namespace:
     p.add_argument("--bg", help="background photo (cover-cropped); default is synthetic water")
     p.add_argument("--bg-align", default="center", choices=("top", "center", "bottom"),
                    help="which part of a landscape photo to keep when cropping to portrait")
+    p.add_argument("--crest-contain", action="store_true",
+                   help="fit each crest whole inside the chip instead of "
+                        "scaling it until the chip's edges crop it")
+    p.add_argument("--crest-grow", type=float, default=None,
+                   help="scale applied to the contained crest")
+    p.add_argument("--crest-margin", type=float, default=None,
+                   help="black held around the crest, of chip height")
+    p.add_argument("--split-inset", type=float, default=None,
+                   help="left text block held in from the chip edge")
+    p.add_argument("--split-inset-right", type=float, default=None,
+                   help="same for the right block; -1 follows --split-inset")
     p.add_argument("--scrim", type=float, default=0.15,
                    help="0-1 darkening behind the grid for legibility")
     p.add_argument("--no-scores", action="store_true",
@@ -158,6 +169,16 @@ def main(argv=None) -> int:
             setattr(cfg.layout, attr, v)
     if args.max_pitch is not None:
         cfg.layout.max_pitch = args.max_pitch
+    if args.crest_contain:
+        cfg.layout.split_crest_contain = True
+    if args.crest_grow is not None:
+        cfg.layout.split_crest_grow = args.crest_grow
+    if args.crest_margin is not None:
+        cfg.layout.split_crest_margin = args.crest_margin
+    if args.split_inset is not None:
+        cfg.layout.split_inset = args.split_inset
+    if args.split_inset_right is not None:
+        cfg.layout.split_inset_right = args.split_inset_right
     if args.chip_height_ratio is not None:
         cfg.layout.chip_height_ratio = args.chip_height_ratio
     if args.chip_max_height is not None:

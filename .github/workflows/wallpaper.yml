@@ -14,217 +14,26 @@
             # two low points and the 76.0% test disproved it by coming
             # back at 1.048 with the bottom chip in the buttons.
             #
-            # PROBE, not a settled value: the chip is 929px, 77.0%.
-            # 946px / 78.4% is confirmed fitting and is what the tag
-            # board-baseline-2027-01-01 holds; 939px / 77.9% measured
-            # 0.999 and 916px / 76.0% failed at 1.048, so the real edge
-            # is somewhere in between and this is the midpoint of that
-            # gap. If the phone shows the bottom chip in the buttons,
-            # restore the tag -- the edge is then above 77.0% and 946px
-            # is the answer. If it fits, the next probe down is about
-            # 922px / 76.5%.
+            # SETTLED, 2027-01-01, by bisecting on the phone:
+            #
+            #   916px / 76.0%  zoom 1.048   fails
+            #   929px / 77.0%  fails
+            #   939px / 77.9%  zoom 0.999   good
+            #   946px / 78.4%  confirmed    <-- what is set here
+            #   969px / 80.3%  zoom 1.000   good, the old width
+            #
+            # The edge sits between 77.0% and 77.9%, a 10px band not
+            # worth narrowing further: the most the chip can give up is
+            # about 23px of the 969px it started at, and 946px takes
+            # essentially all of it. Do not try to go lower -- 929px
+            # was the probe that found the floor.
             #
             # Height (358px), gap (25px), crest (337px) and text size
-            # are unchanged at every step; only the width and the text
-            # insets move, the insets scaled so the lettering keeps its
-            # size. board-fallback-969px holds the widest known-good.
+            # are unchanged from the 969px board; only the width and
+            # the text insets moved, the insets scaled by 1.0232 so the
+            # lettering keeps its size. board-baseline-2027-01-01 tags
+            # this geometry; board-fallback-969px holds the wider one.
             #
-name: render wallpaper
-
-# Tip-offs run from noon to 8pm Pacific and a game takes about two and a half
-# hours, so a final lands somewhere between 2:30pm and 11pm. This polls every
-# ten minutes across that whole window, in UTC wide enough to cover it under
-# both PST and PDT, so the board catches up within about ten minutes of the
-# buzzer. Nothing is gated on the clock: GitHub treats cron as best effort and
-# an earlier version threw away a run that arrived seven hours late. Nothing is
-# wasted either - "Commit if changed" writes nothing when the picture has not
-# moved, which is what most of these runs will find. The repository is public,
-# so the minutes are free.
-on:
-  schedule:
-    - cron: "*/10 21-23 * * *"    # evening games, through midnight Pacific
-    - cron: "*/10 0-9 * * *"      # the rest of the night, and past the date
-                                  # flip. Today's game is lit by calendar day,
-                                  # so the board is wrong from local midnight
-                                  # until the next run. Midnight Pacific is
-                                  # 07:00 UTC on PDT and 08:00 UTC on PST, and
-                                  # this runs through 09:50 either way, so the
-                                  # flip is picked up within ten minutes and
-                                  # the board is right before anyone is awake.
-    - cron: "0 14,15 * * *"       # a morning backstop, ~6am Pacific
-  workflow_dispatch:
-  # For an outside timer, if one is ever added: curl the GitHub API with a
-  # token and this fires a render on demand.
-  repository_dispatch:
-    types: [render]
-  # A change to how the wallpaper is drawn should show up on the phone without
-  # waiting for the next cron. The bot's own wallpaper commits use the default
-  # GITHUB_TOKEN, which by design does not re-trigger workflows, so this cannot
-  # loop; the paths filter keeps it to commits that can change the image.
-  push:
-    branches: [main]
-    paths:
-      - "lakerscreen/**"
-      - "assets/**"
-      - "generate.py"
-      - "requirements.txt"
-      - ".github/workflows/wallpaper.yml"
-
-permissions:
-  contents: write
-
-# A watching run sleeps for hours, so without this a later cron delivery
-# would push alongside it. Newest wins.
-concurrency:
-  group: wallpaper
-  cancel-in-progress: true
-
-jobs:
-  render:
-    runs-on: ubuntu-latest
-    timeout-minutes: 350
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-          cache: pip
-
-      - run: pip install -r requirements.txt
-
-      - name: Fetch Oswald
-        # Closest free match to the reference lettering; macOS's Avenir Next
-        # Condensed is not redistributable and does not exist on the runner.
-        run: curl -sL -o oswald.ttf
-          "https://github.com/google/fonts/raw/main/ofl/oswald/Oswald%5Bwght%5D.ttf"
-
-      - name: Render, and keep watching while a game is live
-        # GitHub delivers 2-4 of the ~80 scheduled runs a day, so a run that
-        # lands at tip-off used to render once and leave the board stale
-        # until whenever the next one happened to arrive -- often the next
-        # morning. Instead the run stays alive: it re-renders every ten
-        # minutes for as long as today still holds a game without a final,
-        # so one delivery in the evening covers the whole game and the board
-        # catches the buzzer. With no game today it renders once and exits,
-        # which is what the morning backstop does.
-        #
-        # PIN_MONTH pins the wallpaper to one month (YYYY-MM) for previewing
-        # a month that is not the current one. Unset the repository variable
-        # and the next run goes back to tracking today's month on its own.
-        # BACKGROUND does the same for the backdrop.
-        env:
-          DEVICE: ${{ vars.DEVICE }}
-          PIN_MONTH: ${{ vars.PIN_MONTH }}
-          # A hex colour such as "#000000", or a path to an image. Unset the
-          # repository variable and the next run goes back to the photo.
-          BACKGROUND: ${{ vars.BACKGROUND }}
-          WATCH_MINUTES: "300"
-          INTERVAL_SECONDS: "600"
-        run: |
-          set -euo pipefail
-          git config user.name  "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-          # Two boards off the same data, so the phone can toggle between
-          # them: the full window, and the next six games on their own in
-          # one centred column with bigger chips. Six rather than five
-          # because the chips are the same size either way -- max_pitch caps
-          # them -- and six fills the band where five leaves a tenth of it
-          # empty. Seven would start shrinking them.
-          render_one () {
-            python generate.py \
-              ${PIN_MONTH:+--month "$PIN_MONTH"} \
-              ${BACKGROUND:+--bg "$BACKGROUND"} \
-              --device "${DEVICE:-iphone-17-pro}" \
-              --font oswald.ttf \
-              --font-variation Bold --font-variation-light Regular \
-              --ttl 0 \
-              "$@"
-          }
-
-          render_once () {
-            # Both boards sit 0.0121 higher than the config default, so
-            # the dead water under the clock and the gap above the
-            # wordmark come out even: 0.0415 and 0.0408 against the
-            # 0.0535 and 0.0292 they had.
-            # Tall for the same reason as the six-game board below: a
-            # Photo Shuffle Lock Screen cannot be pinched, and given an
-            # image the screen's own shape iOS zooms in by an amount of
-            # its choosing. A centre crop of this lands the chips at
-            # 0.2750-0.8509 and the wordmark at 0.8917-0.9416, which is
-            # exactly where the 1206x2622 render used to put them.
-            #
-            # Crests are fitted whole here too, as on the five-game
-            # board: the bear, the Clippers ring and the Blazers mark
-            # were all being cut by the chip's edges. Same 0.85 scale as
-            # the five-game board. The per-team overrides in
-            # crest_tune_contain come along, since they key off
-            # containment and not off a board.
-            #
-            # The text blocks sit at the same .115 as the five-game
-            # board, so the two read as one design. The type is fitted
-            # to the width of its zone, so moving in narrows the zone
-            # and the lettering comes down with it -- more visible here
-            # than on the five-game board, because the chip is smaller
-            # to begin with.
-            render_one --size 1206x2900 \
-                       --grid-top 0.292410 --grid-bottom 0.821331 \
-                       --max-pitch 0.094934 --chip-max-height 0.078118 \
-                       --wordmark-y 0.870154 --record-y 0.894475 \
-                       --record-size 0.014918 \
-                       --crest-contain --crest-margin 0.060 \
-                       --crest-grow 0.85 \
-                       --split-inset 0.115 --split-inset-right 0.1076 \
-                       -o docs/wallpaper.png
-            # Tuned against the Lock Screen itself rather than the file:
-            # the band sits higher to leave the clock room, the chips fill
-            # more of each row slot, and the wordmark lands level with the
-            # flashlight and camera buttons at 0.905 of height, the way it
-            # does on the full board. --keep-aspect widens a chip with its
-            # height, so none of this changes the chip's shape or the
-            # crest's crop inside it.
-            # True geometry, matched to the full board: first chip
-            # 0.2868 against its 0.2868, last 0.8623 against 0.8627,
-            # footer 0.8917-0.9416 on both. Solved rather than eyeballed --
-            # first_top = grid_top + 0.005 * band, which differs between a
-            # five-row board and a seven-row one.
-            #
-            # Not compensated for the crop iOS applies when a wallpaper is
-            # set. That was tried twice; it cannot be read reliably (a
-            # gallery card crops differently from the Lock Screen, which is
-            # what produced two readings 1.104 and 1.195 of the same
-            # screen). With both files holding the same geometry, two Lock
-            # Screens created the same way get the same crop and so match
-            # each other.
-            # Rendered TALLER than the screen on purpose: 1206x2900
-            # against the phone's 1206x2622. Handed an image the same
-            # shape as the screen, iOS zooms into it by an amount of its
-            # own choosing -- measured at 1.068 one night and 1.195
-            # another on the same Lock Screen, and a Photo Shuffle screen
-            # cannot be pinched to correct it. Given a taller image it has
-            # to crop to aspect instead, which is deterministic, so the
-            # board is placed for that crop: a centre crop lands the chips
-            # at 0.1400-0.8501 and the wordmark at 0.8917-0.9416, matching
-            # the full board.
-            #
-            # record_size and the grid are expressed against 2900, not
-            # 2622, so they come out the same size once cropped.
-            # Sized by eye on the phone, not solved.
-            #
-            # This Lock Screen pins the image's top edge to the top of
-            # the screen and scales by an amount it re-picks whenever the
-            # image changes: measured at 1.0360, 1.1351, 1.1777, 1.2120
-            # and 0.9979 across five renders, with no relation to
-            # anything in the file. Solving for it does not converge --
-            # each render provokes a new value. The full board does not
-            # do this; it sits at 1:1, and the difference appears to be
-            # content width, 90.8% of the image against 65% here.
-            #
-            # So these are simply the numbers that looked right in the
-            # hand. At a zoom of 1.1351 they put the chips at
-            # 0.1700-0.8345 on screen. On a day iOS picks a different
-            # number the board sits a little higher or lower.
             # Five games, chips at 80% of the image width.
             #
             # Width is what makes this board behave. At 65% the Lock
@@ -330,7 +139,7 @@ jobs:
             # in crest_tune_contain, which layers over crest_tune so the
             # full board keeps the numbers it was tuned with.
             render_one --window-played 0 --window-upcoming 5 \
-                       --chip-aspect 2.5942 --size 1206x2900 \
+                       --chip-aspect 2.6436 --size 1206x2900 \
                        --grid-top 0.122442 --grid-bottom 0.781701 \
                        --chip-height-ratio 0.937234 \
                        --chip-max-height 0.126047 --max-pitch 0.134489 \
@@ -338,8 +147,8 @@ jobs:
                        --wordmark-y 0.822224 --record-y 0.846534 \
                        --crest-contain --crest-margin 0.060 \
                        --crest-grow 0.85 \
-                       --split-inset 0.1200 --split-inset-right 0.1122 \
-                       --split-left 0.2451 --split-right 0.2451 \
+                       --split-inset 0.1177 --split-inset-right 0.1101 \
+                       --split-left 0.2405 --split-right 0.2405 \
                        -o docs/next6.png
             # A few bytes next to each 2MB image, holding a hash of it. A
             # phone can fetch this on every automation run for nothing,

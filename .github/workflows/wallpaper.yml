@@ -226,7 +226,24 @@ jobs:
             # zones grows the type at the crest's expense, since the
             # crest lives in the gap between them.
             #
-            # PROVEN AGAIN, 2027-01-01: the chip was narrowed to 769px,
+            # DELIBERATELY BELOW THE SAFE WIDTH, 2027-01-01 (second
+            # time today). The chip is 714px, 59.2% of the image --
+            # narrower than the 63.7% that failed this morning and well
+            # under the 80.1% that is the only width proven to hold.
+            # Chosen with that stated, after the wider options were
+            # judged too wide to live with. If the Lock Screen starts
+            # re-picking its zoom again -- the tell is the bottom chip
+            # sliding behind the flashlight and camera buttons, and the
+            # board sitting differently day to day -- raise
+            # --chip-aspect to widen the chip back; 3.4568 gives 80.2%
+            # and is known good. The text fractions have to be rescaled
+            # by the same factor to keep the lettering its current size.
+            #
+            # Note this width also costs the crest: it drops from 258px
+            # tall to 228px, and the chip loses height (279 to 267),
+            # because the gap between the text zones gets tight.
+            #
+            # PROVEN, earlier on 2027-01-01: the chip was narrowed to 769px,
             # putting the content at 63.8%, and the Lock Screen zoomed
             # the board until the fifth chip sat behind the flashlight
             # and camera buttons. Exactly what the note above predicts.
@@ -256,7 +273,7 @@ jobs:
             # in crest_tune_contain, which layers over crest_tune so the
             # full board keeps the numbers it was tuned with.
             render_one --window-played 0 --window-upcoming 5 \
-                       --chip-aspect 3.4568 --size 1206x2900 \
+                       --chip-aspect 2.5523 --size 1206x2900 \
                        --grid-top 0.122442 --grid-bottom 0.781701 \
                        --chip-height-ratio 0.937234 \
                        --chip-max-height 0.0966 --max-pitch 0.106724 \
@@ -264,8 +281,8 @@ jobs:
                        --wordmark-y 0.822224 --record-y 0.846534 \
                        --crest-contain --crest-margin 0.060 \
                        --crest-grow 0.85 \
-                       --split-inset 0.0984 --split-inset-right 0.0925 \
-                       --split-left 0.1976 --split-right 0.1976 \
+                       --split-inset 0.1331 --split-inset-right 0.1251 \
+                       --split-left 0.2672 --split-right 0.2672 \
                        -o docs/next6.png
             # A few bytes next to each 2MB image, holding a hash of it. A
             # phone can fetch this on every automation run for nothing,

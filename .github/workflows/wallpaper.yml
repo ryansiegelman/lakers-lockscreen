@@ -226,8 +226,37 @@ jobs:
             # zones grows the type at the crest's expense, since the
             # crest lives in the gap between them.
             #
-            # DELIBERATELY BELOW THE SAFE WIDTH, 2027-01-01 (second
-            # time today). The chip is 714px, 59.2% of the image --
+            # HOW THE ZOOM ACTUALLY WORKS, measured 2027-01-01 from
+            # two phone screenshots taken 14 minutes apart:
+            #
+            #   file chip 63.7% -> on screen 73.9%, zoom 1.160
+            #   file chip 59.2% -> on screen 74.9%, zoom 1.265
+            #   file chip 80.1% -> on screen 80.1%, zoom 1.000
+            #   file chip 90.5% -> on screen 90.5%, zoom 1.001
+            #
+            # One rule fits all four: iOS scales the board until its
+            # content fills about 75% of the screen, and never scales
+            # below 1.0. So narrowing the chip cannot make it look
+            # narrower -- every pixel taken off comes back as zoom, and
+            # the bottom chip slides further behind the buttons. Two
+            # attempts today failed exactly that way.
+            #
+            # The rule keys on the WHOLE CONTENT SPAN, not the chips.
+            # So the wordmark is widened to 0.780, which carries the
+            # span to 77.9% on its own and leaves the chips free to be
+            # genuinely narrow: 714px, 59.2%, which should now show at
+            # 59.2% on screen rather than being inflated to 75%.
+            # record_y moved to 0.895 so the larger wordmark does not
+            # cover it.
+            #
+            # This is a model fitted to four points, not documented
+            # behaviour. If the board still zooms, the span is the
+            # thing to raise -- widen the wordmark further -- not the
+            # chip. To abandon the approach, set --chip-aspect 3.4568
+            # with the text fractions rescaled to match, which is a
+            # measured-good 80.2% without the oversized wordmark.
+            #
+            # The chip is 714px, 59.2% of the image --
             # narrower than the 63.7% that failed this morning and well
             # under the 80.1% that is the only width proven to hold.
             # Chosen with that stated, after the wider options were
@@ -277,8 +306,8 @@ jobs:
                        --grid-top 0.122442 --grid-bottom 0.781701 \
                        --chip-height-ratio 0.937234 \
                        --chip-max-height 0.0966 --max-pitch 0.106724 \
-                       --wordmark-width 0.235 --record-size 0.014918 \
-                       --wordmark-y 0.822224 --record-y 0.846534 \
+                       --wordmark-width 0.780 --record-size 0.014918 \
+                       --wordmark-y 0.800 --record-y 0.895 \
                        --crest-contain --crest-margin 0.060 \
                        --crest-grow 0.85 \
                        --split-inset 0.1331 --split-inset-right 0.1251 \

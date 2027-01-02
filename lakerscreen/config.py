@@ -203,16 +203,25 @@ class Layout:
 
     crest_tune_contain: Dict[str, Dict[str, float]] = field(
         default_factory=lambda: {
+            # The base table's "sy" and "sx" nudges were hand-set for the
+            # bleeding layout, where a mark overflowed the chip and had to be
+            # pulled back into frame. Once the mark is fitted whole, those same
+            # nudges are what push it off-centre -- the four teams carrying an
+            # "sx" measured 16 to 39px left of the chip centre while every
+            # other mark sat dead on it -- so the contained board zeroes both.
             "CHI": {"sy": 0.0},
-            "CLE": {"sy": 0.0},
-            "DET": {"sy": 0.0},
-            "HOU": {"sy": 0.0, "sz": 1.150},
-            "IND": {"sy": 0.0},
+            "CLE": {"sy": 0.0, "sz": 0.900},
+            "DET": {"sy": 0.0, "sx": 0.0},
+            "HOU": {"sy": 0.0, "sz": 1.000},
+            "IND": {"sy": 0.0, "sz": 0.860},
             "MIA": {"sy": 0.0},
             "MIL": {"sy": 0.0},
-            "PHO": {"sy": 0.0},
+            "PHO": {"sy": 0.0, "sx": 0.0},
             "WAS": {"sy": 0.0},
-            "ORL": {"sz": 0.850},
+            "CHA": {"sx": 0.0, "sz": 0.900},
+            "ORL": {"sx": 0.0, "sz": 0.850},
+            "BOS": {"sz": 0.920},
+            "DEN": {"sz": 0.850},
             "SAC": {"sz": 0.850},
             "UTA": {"sz": 0.850},
             "OKC": {"sz": 1.000},

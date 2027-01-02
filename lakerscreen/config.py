@@ -208,12 +208,16 @@ class Layout:
             # pulled back into frame. Once the mark is fitted whole, those same
             # nudges are what push it off-centre -- the four teams carrying an
             # "sx" measured 16 to 39px left of the chip centre while every
-            # other mark sat dead on it. DET and CHA are zeroed here. ORL and
-            # PHO keep their nudge: both were reviewed and approved as they
-            # are, so their 16px offset is a choice, not an oversight.
+            # other mark sat dead on it. CHA is zeroed here. DET is halved to
+            # -0.050, landing midway between its old -39px and centre, which
+            # is where it was judged to look right -- the horse's head leans
+            # left, so the mark's ink centre and its optical centre are not
+            # the same point. ORL and PHO keep their nudge: both were
+            # reviewed and approved as they are, so their 16px offset is a
+            # choice, not an oversight.
             "CHI": {"sy": 0.0},
             "CLE": {"sy": 0.0, "sz": 0.900},
-            "DET": {"sy": 0.0, "sx": 0.0},
+            "DET": {"sy": 0.0, "sx": -0.050},
             "HOU": {"sy": 0.0, "sz": 1.000},
             "IND": {"sy": 0.0, "sz": 0.860},
             "MIA": {"sy": 0.0},

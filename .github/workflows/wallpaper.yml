@@ -213,6 +213,13 @@ jobs:
             # The file is still next6.png so the phone shortcut keeps
             # working unchanged.
             #
+            # The chip's height is min(pitch * chip_height_ratio,
+            # chip_max_height), and its width is that height times
+            # chip_aspect -- so chip_max_height pins both, and max_pitch
+            # then sets only the gap between chips. That is how the chip
+            # was flattened from 335px to 263px while the width stayed
+            # at 768px and the 47px gap was kept.
+            #
             # The text zones are .125 of chip width, which is what sets
             # the type size -- the inset and --split-left move together,
             # so sliding the block does not resize it. Widening the
@@ -238,10 +245,10 @@ jobs:
             # in crest_tune_contain, which layers over crest_tune so the
             # full board keeps the numbers it was tuned with.
             render_one --window-played 0 --window-upcoming 5 \
-                       --chip-aspect 2.1500 --size 1206x2900 \
+                       --chip-aspect 2.7460 --size 1206x2900 \
                        --grid-top 0.122442 --grid-bottom 0.781701 \
                        --chip-height-ratio 0.937234 \
-                       --chip-max-height 0.126047 --max-pitch 0.134489 \
+                       --chip-max-height 0.0966 --max-pitch 0.106724 \
                        --wordmark-width 0.235 --record-size 0.014918 \
                        --wordmark-y 0.822224 --record-y 0.846534 \
                        --crest-contain --crest-margin 0.060 \

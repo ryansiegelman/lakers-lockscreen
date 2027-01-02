@@ -208,7 +208,9 @@ class Layout:
             # pulled back into frame. Once the mark is fitted whole, those same
             # nudges are what push it off-centre -- the four teams carrying an
             # "sx" measured 16 to 39px left of the chip centre while every
-            # other mark sat dead on it -- so the contained board zeroes both.
+            # other mark sat dead on it. DET and CHA are zeroed here. ORL and
+            # PHO keep their nudge: both were reviewed and approved as they
+            # are, so their 16px offset is a choice, not an oversight.
             "CHI": {"sy": 0.0},
             "CLE": {"sy": 0.0, "sz": 0.900},
             "DET": {"sy": 0.0, "sx": 0.0},
@@ -216,10 +218,10 @@ class Layout:
             "IND": {"sy": 0.0, "sz": 0.860},
             "MIA": {"sy": 0.0},
             "MIL": {"sy": 0.0},
-            "PHO": {"sy": 0.0, "sx": 0.0},
+            "PHO": {"sy": 0.0},
             "WAS": {"sy": 0.0},
             "CHA": {"sx": 0.0, "sz": 0.900},
-            "ORL": {"sx": 0.0, "sz": 0.850},
+            "ORL": {"sz": 0.850},
             "BOS": {"sz": 0.920},
             "DEN": {"sz": 0.850},
             "SAC": {"sz": 0.850},

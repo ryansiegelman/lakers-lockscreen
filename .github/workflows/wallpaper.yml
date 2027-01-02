@@ -1,3 +1,27 @@
+            # HOW MUCH WIDTH IS SPARE: very little. Span against the
+            # zoom iOS applied, all measured from phone screenshots:
+            #
+            #   span 59.2% -> on screen 74.9%, zoom 1.265
+            #   span 63.7% -> on screen 73.9%, zoom 1.160
+            #   span 76.0% -> on screen 79.7%, zoom 1.048
+            #   span 77.9% -> on screen 77.8%, zoom 0.999
+            #   span 80.1% -> on screen 80.1%, zoom 1.000
+            #   span 90.5% -> on screen 90.5%, zoom 1.001
+            #
+            # Zoom reaches 1.0 at about 78% span and rises below it.
+            # The on-screen figure is NOT constant, so this is not a
+            # "fills 75% of the screen" rule -- that was fitted to the
+            # two low points and the 76.0% test disproved it by coming
+            # back at 1.048 with the bottom chip in the buttons.
+            #
+            # The chip is 946px, 78.4% -- about 22px of cut off the
+            # 969px it started at, with a little over the 77.9% that
+            # measured 0.999. That is the whole budget. Height (358px),
+            # gap (25px), crest (337px) and text size are unchanged;
+            # the text insets are scaled by 1.0232 so the lettering
+            # keeps its size. git tag board-baseline-2027-01-01 holds
+            # the 969px version.
+            #
 name: render wallpaper
 
 # Tip-offs run from noon to 8pm Pacific and a game takes about two and a half
@@ -299,7 +323,7 @@ jobs:
             # in crest_tune_contain, which layers over crest_tune so the
             # full board keeps the numbers it was tuned with.
             render_one --window-played 0 --window-upcoming 5 \
-                       --chip-aspect 2.5596 --size 1206x2900 \
+                       --chip-aspect 2.6436 --size 1206x2900 \
                        --grid-top 0.122442 --grid-bottom 0.781701 \
                        --chip-height-ratio 0.937234 \
                        --chip-max-height 0.126047 --max-pitch 0.134489 \
@@ -307,8 +331,8 @@ jobs:
                        --wordmark-y 0.822224 --record-y 0.846534 \
                        --crest-contain --crest-margin 0.060 \
                        --crest-grow 0.85 \
-                       --split-inset 0.1216 --split-inset-right 0.1138 \
-                       --split-left 0.2484 --split-right 0.2484 \
+                       --split-inset 0.1177 --split-inset-right 0.1101 \
+                       --split-left 0.2405 --split-right 0.2405 \
                        -o docs/next6.png
             # A few bytes next to each 2MB image, holding a hash of it. A
             # phone can fetch this on every automation run for nothing,

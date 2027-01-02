@@ -203,7 +203,10 @@ jobs:
             #
             # The pill keeps the plain rule's width (130px) and the time
             # is fitted to it, rather than the bar growing to the time.
-            # At 36px thick the figures cover 75% of its height.
+            # At 36px thick the figures cover 75% of its height, with a
+            # 1.6px outline of the chip's own black around them: white on
+            # gold runs about 2:1, against 9:1 on purple, so the home
+            # games needed the separation.
             #
             # Chips are 824px wide against the old 969, so content spans
             # 69.7% of the image where it used to span 80.3%. That is the
@@ -220,6 +223,7 @@ jobs:
                        --split-inset 0.200 --split-left 0.370 \
                        --solo-crest-right 0.005 \
                        --solo-pill-h 0.100 --solo-type 1.10 --solo-pad 0.12 \
+                       --solo-stroke 0.045 \
                        -o docs/next6.png
             # A few bytes next to each 2MB image, holding a hash of it. A
             # phone can fetch this on every automation run for nothing,

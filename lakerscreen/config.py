@@ -253,6 +253,11 @@ class Layout:
     split_solo_pill_h: float = 0.175   # that pill's height, of chip height
     split_solo_type: float = 0.620     # the time inside it, of pill height
     split_solo_pad: float = 0.480      # space each side of the time, of pill
+    split_solo_stroke: float = 0.000   # black outline on the time, of pill
+                                       # height -- the white figures sit on
+                                       # gold at about 2:1, and a hairline
+                                       # of the chip's own black separates
+                                       # them without reading as a border.
     split_solo_right: float = 0.045    # with no right block, how far in from
                                        # the chip's right edge the crest's
                                        # window starts -- the old 0.235 zone

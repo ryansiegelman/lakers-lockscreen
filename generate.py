@@ -72,6 +72,8 @@ def parse_args(argv=None) -> argparse.Namespace:
                         "home/away and set the time inside it")
     p.add_argument("--solo-pill-h", type=float, default=None,
                    help="the pill's height, of chip height")
+    p.add_argument("--solo-stroke", type=float, default=None,
+                   help="black outline on the time, of pill height")
     p.add_argument("--solo-pad", type=float, default=None,
                    help="space each side of the time inside the pill, of "
                         "pill height -- lower it to let the time fill more")
@@ -201,6 +203,8 @@ def main(argv=None) -> int:
         cfg.layout.split_solo = True
     if args.solo_pill_h is not None:
         cfg.layout.split_solo_pill_h = args.solo_pill_h
+    if args.solo_stroke is not None:
+        cfg.layout.split_solo_stroke = args.solo_stroke
     if args.solo_pad is not None:
         cfg.layout.split_solo_pad = args.solo_pad
     if args.solo_type is not None:

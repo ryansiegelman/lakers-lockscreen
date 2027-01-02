@@ -2132,7 +2132,10 @@ def _draw_chip_logo(c: _Canvas, box, g: Game, cfg: Config, scale: float = 1.0,
                 if solo_txt:
                     c.text((cx - c.ink_offset(solo_txt, solo_f, 0),
                             ry0 + rh2 / 2.0), solo_txt, solo_f, pal.text,
-                           anchor="mc")
+                           anchor="mc",
+                           stroke_width=rh2 * lay.split_solo_stroke,
+                           stroke_fill=pal.chip_fill[:3] + (255,)
+                           if lay.split_solo_stroke else None)
 
         bsz = h * lay.split_date_size * scale
         played = bool(result_mark) and g.completed and g.won is not None

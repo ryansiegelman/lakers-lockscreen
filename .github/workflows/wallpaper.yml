@@ -213,6 +213,14 @@ jobs:
             # The file is still next6.png so the phone shortcut keeps
             # working unchanged.
             #
+            # WATCH THIS: the chip was narrowed from 969px to 769px and
+            # the text moved in to .156, which puts the content at 63.8%
+            # of the image width. The comment above records 80.1% holding
+            # and 65% not holding, so this sits below the line that
+            # caused the trouble. Chosen deliberately; if the Lock Screen
+            # starts picking a different zoom per render, widening the
+            # chip is the first thing to undo.
+            #
             # The crests are fitted whole rather than scaled until the
             # chip's edges crop them, which the tall marks -- the Bulls
             # above all -- were losing their tops and bottoms to. Fitting
@@ -224,7 +232,7 @@ jobs:
             # in crest_tune_contain, which layers over crest_tune so the
             # full board keeps the numbers it was tuned with.
             render_one --window-played 0 --window-upcoming 5 \
-                       --chip-aspect 2.7057 --size 1206x2900 \
+                       --chip-aspect 2.1500 --size 1206x2900 \
                        --grid-top 0.122442 --grid-bottom 0.781701 \
                        --chip-height-ratio 0.937234 \
                        --chip-max-height 0.126047 --max-pitch 0.134489 \
@@ -232,7 +240,7 @@ jobs:
                        --wordmark-y 0.822224 --record-y 0.846534 \
                        --crest-contain --crest-margin 0.060 \
                        --crest-grow 0.85 \
-                       --split-inset 0.115 --split-inset-right 0.1076 \
+                       --split-inset 0.156 --split-inset-right 0.1486 \
                        -o docs/next6.png
             # A few bytes next to each 2MB image, holding a hash of it. A
             # phone can fetch this on every automation run for nothing,
